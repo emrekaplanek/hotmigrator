@@ -2,6 +2,8 @@
 
 Bu rehber evde sıfırdan kurulum ve iki bilgisayarda sırayla geliştirme içindir. İlk uygulama commit'i `48e644d`, ana dal `main`, repo `https://github.com/emrekaplanek/hotmigrator`.
 
+**Grafik oturumu olmayan sunucu:** [SERVER.md](SERVER.md) dosyasındaki bağımsız CLI ve Docker akışını kullan. Veritabanı yedeği geri yükleme adımları aynıdır; masaüstü pencere kontrolü sunucuda gerekli değildir ve yapılmış gibi raporlanmamalıdır.
+
 **Evde hazır yedekle devam et:** Drive'a taşınacak `hotmigrator-home-20261214T113353505390Z.zip` paketi hazırlandı ve ayrı veritabanına geri yüklenerek doğrulandı. Yeni bilgisayarda doğrudan [hazır yedekten kurulum rehberini](RESTORE-BACKUP.md) izle. Paket GitHub'da yoktur; ZIP'i Drive'dan indirip `backups/home-transfer/` dizinine aç. Kataloğu sıfırdan yeniden üretmek yerine yedeği boş `hotmigrator` veritabanına yükle; mevcut kalıcı ID'ler korunur.
 
 ## 1. Codex'e verilecek başlangıç talimatı
@@ -114,7 +116,7 @@ python3 scripts/test-postgres.py
 
 Test scripti yerel Compose servisi içinde ayrı **`hotmigrator_test`** veritabanını gerekirse oluşturur. Bağlantıyı parola göstermeden yalnız test sürecine `HOTMIGRATOR_TEST_DB` olarak verir. Uygulamanın `hotmigrator` veritabanını hedeflemez. Test veritabanı/satırları sonrasında korunur; paylaşılan/üretim veritabanı olarak kullanma. Aynı test veritabanında eşzamanlı test turları başlatma.
 
-Mevcut test paketi 6 test içerir. SQL entegrasyonu gerçek 8587 kayıtlık snapshot'ı iki kez yazar; satır sayısı, kalıcı ID'ler, jant varyantları, null numara, fotoğraf URL dizileri ve 1/43 ölçekleri kontrol edilir. Testte 6 geçti / 0 atlanan sonucu beklenir; hata veya atlama varsa nedenini açıkça raporla. Yeni makinenin sonucu önceki doğrulamadan bağımsızdır.
+Mevcut test paketi 19 test içerir. SQL entegrasyonu gerçek 8587 kayıtlık snapshot'ı iki kez yazar; satır sayısı, kalıcı ID'ler, jant varyantları, null numara, fotoğraf URL dizileri ve 1/43 ölçekleri kontrol edilir. Ayrıca SQL transaction'ında hata/iptal sonrası rollback ve CLI davranışları test edilir. Testte 19 geçti / 0 atlanan sonucu beklenir; hata veya atlama varsa nedenini açıkça raporla. Yeni makinenin sonucu önceki doğrulamadan bağımsızdır.
 
 Yalnız SQL olmadan test için, `HOTMIGRATOR_TEST_DB` tanımlı olmayan bir süreçte:
 
@@ -122,7 +124,7 @@ Yalnız SQL olmadan test için, `HOTMIGRATOR_TEST_DB` tanımlı olmayan bir sür
 dotnet test tests/HotMigrator.Tests
 ```
 
-Bu durumda 5 test geçer, 1 SQL testi atlanır; SQL doğrulaması yapılmış sayılmaz. Headless pencere testi de gerçek GUI kontrolü yerine geçmez. SQL işleminin ortasında iptal/hata ile rollback mevcut altı testte ayrıca zorlanmaz.
+Bu durumda 16 test geçer, 3 SQL testi atlanır; SQL doğrulaması yapılmış sayılmaz. Headless pencere testi de gerçek GUI kontrolü yerine geçmez.
 
 Birden fazla SDK çalıştırıcısı varsa Python scriptlerine `DOTNET_CMD` ortam değişkeniyle uygun `dotnet` dosyasını seçebilirsin. Örneğin macOS/Linux'ta:
 

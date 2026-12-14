@@ -1,0 +1,10 @@
+**
+!Dockerfile.cli
+!global.json
+!src/
+!src/HotMigrator.Core/
+!src/HotMigrator.Core/**
+!src/HotMigrator.Cli/
+!src/HotMigrator.Cli/**
+**/bin/
+**/obj/

@@ -31,6 +31,19 @@
 - Paket yalnız dump, dump checksum'u, manifest ve kurulum MD dosyasını içerir; `.env`/rol parolaları dahil değildir. Drive'a yükleme kullanıcıya bırakıldı; paket Git dışında `backups/` altında korunuyor. Doğrulama veritabanı da silinmedi.
 - `docs/RESTORE-BACKUP.md`, yerel kurulum rehberi ve Codex çalışma devri hazır yedeği ilk SQL kaydından önce yükleyecek şekilde güncellendi. Ev bilgisayarında henüz çalıştırılmadı.
 
+## Grafiksiz sunucu / CLI doğrulaması
+
+- Ortak `Catalog.cs`, davranışı değiştirilmeden `HotMigrator.Core` projesine taşındı; önceki dosyayla byte karşılaştırması yapıldı. Masaüstü ve yeni `HotMigrator.Cli` bu projeyi kullanıyor. SQL şeması/kaynak commit'i değişmedi.
+- macOS x64 üzerinde masaüstü ve CLI build'leri: 0 hata, 0 uyarı. CLI bağımlılık manifestinde Avalonia, Skia veya HarfBuzz bulunmadığı kontrol edildi.
+- `Dockerfile.cli` resmi .NET 10 SDK/runtime imajlarıyla Linux amd64 olarak derlendi. Build context'i yalnız Core/CLI/global.json içerir; `.env` ve yedekler dışarıda. Runtime root olmayan kullanıcıyla çalışır.
+- `python3 scripts/run-cli.py --docker inspect` gerçek grafiksiz Linux container'ında 39 sabit dosyayı okuyup 8587 kaydı doğruladı ve 0 ile çıktı; SQL'e yazmadı.
+- Gerçek CLI importu yalnız ayrı `hotmigrator_cli_check_20261214114725` veritabanında iki kez çalıştırıldı. Her turda 8587 satır ve aynı kalıcı ID listesi doğrulandı.
+- Aynı izole veritabanında test amaçlı trigger ile SQL işlemi duraklatıldı ve çalışan CLI container'ına SIGTERM gönderildi. Süreç 130 ile çıktı; iptal öncesi/sonrası bütün satır içerikleri ve imported_at değerlerinin parmak izi aynı kaldı. Test trigger'ı kaldırıldı; doğrulama veritabanı korundu.
+- Asıl `hotmigrator` veritabanının tüm satır parmak izi kontrollerden önce/sonra aynı kaldı; CLI testleri kullanıcı kataloğuna yazmadı.
+- Son `scripts/test-postgres.py` turu: **19 geçti, 0 başarısız, 0 atlanan**, derlemede uyarı yok. CLI kullanım/konfigürasyon/inceleme/hata gizleme/iptal testleri ile ilk SQL satırı yazıldıktan sonra hata/iptal rollback testleri eklendi. SQL testleri ayrı `hotmigrator_test` üzerinde çalıştı.
+- Bu turda gerçek masaüstü penceresi yeniden açılmadı; mevcut headless başlangıç testi geçti. Windows/arm64 sunucu ve gerçek uzak sunucu kurulumu ayrıca doğrulanmalıdır.
+- Yeni sunucu rehberi `docs/SERVER.md`; hazır veritabanı yedeği ve geri yükleme şeması aynı kalır. Daha önce teslim edilen ZIP değiştirilmedi.
+
 ## Önceki Cloud doğrulaması
 
 - .NET SDK 10.0.405 ile uygulama ve test projeleri derlendi.

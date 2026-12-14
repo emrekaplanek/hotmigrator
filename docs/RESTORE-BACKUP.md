@@ -2,6 +2,8 @@
 
 Bu işlem mevcut Mac'in `hotmigrator` kataloğunu bütün kalıcı `variant_id` değerleriyle yeni bilgisayara taşır. Snapshot'ı yeniden indirip boş veritabanına kaydetmek yerine hazır yedeği geri yükle.
 
+Grafiksiz sunucuda da aynı yedek/SQL adımları geçerlidir. Son aşamadaki masaüstünü açma adımı yerine [SERVER.md](SERVER.md) dosyasındaki CLI komutlarını kullan. Daha önce verilen ZIP içindeki `RESTORE.md`, paket oluşturulduğu tarihteki kopyadır; güncel sunucu talimatları bu repodadır.
+
 ## Yedek paketi
 
 14 Aralık 2026'da hazırlanan `hotmigrator-home-20261214T113353505390Z.zip` paketi şu dizini içerir:

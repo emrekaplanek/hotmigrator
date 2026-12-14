@@ -1,10 +1,25 @@
 # HotMigrator
 
-HotCollect'ten bağımsız katalog çekme masaüstü uygulaması. C# / .NET 10, Avalonia, PostgreSQL (Docker Compose). Windows, Linux ve macOS için kaynak koddan çalıştırılır. Ana HotCollect'e bağlantı, Showcase, scraper ve piyasa değerlemesi yoktur.
+HotCollect'ten bağımsız katalog çekme uygulaması. C# / .NET 10, Avalonia masaüstü arayüzü, grafik bağımlılığı olmayan CLI ve PostgreSQL (Docker Compose). Windows, Linux ve macOS için kaynak koddan çalıştırılır. Ana HotCollect'e bağlantı, Showcase, scraper ve piyasa değerlemesi yoktur.
 
 **Yeni bilgisayarda veya Codex ile devam etmek için:** önce [AGENTS.md](AGENTS.md) ve [yerel kurulum / çalışma devri rehberini](docs/LOCAL-SETUP.md) okuyun. Rehber sıfırdan kurulum, güvenli parola üretimi, ayrı SQL testi ve kalıcı varyant ID'lerini koruyarak veritabanı taşıma adımlarını içerir. Git pull veritabanını ve `.env` dosyasını taşımaz.
 
 **Hazır veritabanı yedeğiyle evde kurulum:** kullanıcıdan/Drive'dan ZIP paketini alıp [doğrudan geri yükleme rehberini](docs/RESTORE-BACKUP.md) uygulayın. Yedek tüm mevcut kalıcı ID'leri korur; GitHub'a eklenmez.
+
+## Grafik arayüzü olmayan sunucu
+
+[Sunucu rehberi](docs/SERVER.md): Docker ile host üzerinde .NET veya grafik paketleri kurmadan CLI çalıştırabilirsiniz. Önce yerel ortamı oluşturup PostgreSQL'i başlatın; mevcut ID'ler gerekiyorsa hazır yedeği ilk importtan önce yükleyin.
+
+```sh
+python3 scripts/init-local.py
+docker compose up -d --wait
+docker compose build cli
+python3 scripts/run-cli.py --docker inspect
+# Yerel hotmigrator veritabanına yazmak için:
+python3 scripts/run-cli.py --docker import --yes
+```
+
+`inspect` SQL'e yazmaz. `import --yes`, aynı ortak katalog koduyla tek transaction kullanır. Komut tamamlanıp çıkar; web servisi açılmaz. .NET SDK kuruluysa `dotnet run --project src/HotMigrator.Cli -- inspect` de kullanılabilir.
 
 ## Çalıştırma
 
@@ -17,7 +32,7 @@ python3 scripts/run-local.py
 ```
 
 Windows PowerShell'de `python3` yerine `python` kullanın. Elle başlatma için uygulama `HOTMIGRATOR_DB` ortam değişkenini okur; bağlantı şablonu `Host=localhost;Port=54329;Database=hotmigrator;Username=hotmigrator;Password=<yerel parola>` olur. Sırları komut geçmişine veya Git'e yazmayın.
-Linux'ta grafik oturumu ve Avalonia'nın yerel X11/font bağımlılıkları gerekir. Docker yalnız veritabanını çalıştırır; masaüstü uygulaması host üzerinde çalışır.
+Masaüstü sürümü için Linux'ta grafik oturumu ve Avalonia'nın yerel X11/font bağımlılıkları gerekir. Varsayılan Compose servisi veritabanıdır; isteğe bağlı `cli` servisi grafik gerektirmez. Masaüstü uygulaması host üzerinde çalışır.
 
 ### Yerel Mac ortamı
 

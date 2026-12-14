@@ -2,6 +2,8 @@
 
 Bu repo HotCollect'ten bağımsız katalog çekme masaüstü uygulamasıdır. C# / .NET 10, Avalonia 12.2.1, Docker Compose üzerinde PostgreSQL 17 kullanır. Ana HotCollect reposuna dokunma. Piyasa değerlemesi, Showcase, scraper ve canlı API entegrasyonu kapsam dışıdır.
 
+Grafiksiz sunucu için `src/HotMigrator.Cli`, ortak veri kodu için `src/HotMigrator.Core` vardır. Masaüstü ve CLI aynı Core projesini kullanır; kaynak modelini iki yerde çoğaltma. Sunucu kurulumu ve komutları için `docs/SERVER.md` oku. CLI'ye Avalonia/Skia bağımlılığı ekleme.
+
 ## Önce oku
 
 1. `README.md`
@@ -26,11 +28,14 @@ Bu repo HotCollect'ten bağımsız katalog çekme masaüstü uygulamasıdır. C#
 ```sh
 docker compose up -d --wait
 dotnet build src/HotMigrator
+dotnet build src/HotMigrator.Cli
 python3 scripts/test-postgres.py
 python3 scripts/run-local.py
 ```
 
 `test-postgres.py` yalnız yerel Compose servisini ve ayrı `hotmigrator_test` veritabanını kullanır; gerekirse test veritabanını oluşturur ve test verisini korur. Gerçek snapshot iki kez yazılır. Normal `dotnet test tests/HotMigrator.Tests` komutunda `HOTMIGRATOR_TEST_DB` yoksa SQL testi atlanır.
+
+Grafiksiz sunucuda `docker compose build cli` ardından `python3 scripts/run-cli.py --docker inspect` kullan. SQL yazımı açıkça `import --yes` ister ve yerel Compose kataloğunu hedefler. `inspect` SQL'e yazmaz. Doğrudan CLI bağlantıyı `HOTMIGRATOR_DB` üzerinden okur; Ctrl+C/SIGTERM iptal kodu 130'dur. CLI Docker build context'ine `.env`/yedekleri alma.
 
 Masaüstü uygulamasının SQL hedefi `localhost:54329 / hotmigrator` olur; parola yalnız uygulama sürecine `HOTMIGRATOR_DB` üzerinden aktarılır. Önce “Snapshot'ı incele” ve arama/ayrıntı akışını kontrol et. Kataloğa yazmadan önce kullanılacak veritabanını açıkça belirt. Headless testi gerçek grafik oturumu doğrulaması sayma.
 
@@ -46,7 +51,7 @@ Veriyi korumak için `docker compose stop` kullan; `docker compose down -v` çal
 - Null, eksik anahtar, boş metin ve boş dizi ayrımını koru.
 - Fotoğraflar yalnız URL dizisi; indirme/gösterim kapsam dışı, yeniden kullanım hakları doğrulanmadı.
 - Ertelenen `casting_designer`, `art_director`, `window_colors` alanlarını tam model belgelerinden silme.
-- SQL yazımı tek transaction; iptal/hata tamamlanmamış işlemi geri almalıdır. Mevcut altı test SQL ortasında iptal/hata senaryosunu ayrıca zorlamaz.
+- SQL yazımı tek transaction; iptal/hata tamamlanmamış işlemi geri almalıdır. SQL testleri artık ilk satır yazıldıktan sonra hata/iptal durumunda rollback'i de kontrol eder.
 
 ## Sonraki oturuma devretme
 

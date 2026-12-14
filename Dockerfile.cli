@@ -1,0 +1,16 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY global.json ./
+COPY src/HotMigrator.Core/HotMigrator.Core.csproj src/HotMigrator.Core/
+COPY src/HotMigrator.Cli/HotMigrator.Cli.csproj src/HotMigrator.Cli/
+RUN dotnet restore src/HotMigrator.Cli/HotMigrator.Cli.csproj
+COPY src/HotMigrator.Core/ src/HotMigrator.Core/
+COPY src/HotMigrator.Cli/ src/HotMigrator.Cli/
+RUN dotnet publish src/HotMigrator.Cli/HotMigrator.Cli.csproj -c Release --no-restore -o /app
+
+FROM mcr.microsoft.com/dotnet/runtime:10.0
+WORKDIR /app
+COPY --from=build /app/ ./
+USER 1654
+ENTRYPOINT ["dotnet", "HotMigrator.Cli.dll"]
+CMD ["--help"]
