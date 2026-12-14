@@ -6,6 +6,7 @@ Bu repo HotCollect'ten bağımsız katalog çekme masaüstü uygulamasıdır. C#
 
 1. `README.md`
 2. `docs/LOCAL-SETUP.md` — yeni bilgisayarda kurulum, test, iki bilgisayar arasında devam etme ve veri taşıma
+   - Evde hazır yedek kullanılacak: `docs/RESTORE-BACKUP.md`. ZIP'i kullanıcı Drive'dan sağlar; Git'te yoktur. Önce checksum'u ve boş hedefi kontrol et, yedeği geri yükleyip ID parmak izini doğrula. Yedek sağlanmadan aynı kimlikleri koruyormuş gibi sıfırdan katalog üretme.
 3. `docs/DATA-MODEL.md` — tam kaynak modeli ve onaylanan alanlar
 4. `docs/SOURCES.md`, `docs/EXAMPLES.md`, `docs/VALIDATION.md`
 5. `compose.yaml`, `global.json`

@@ -4,6 +4,8 @@ HotCollect'ten bağımsız katalog çekme masaüstü uygulaması. C# / .NET 10, 
 
 **Yeni bilgisayarda veya Codex ile devam etmek için:** önce [AGENTS.md](AGENTS.md) ve [yerel kurulum / çalışma devri rehberini](docs/LOCAL-SETUP.md) okuyun. Rehber sıfırdan kurulum, güvenli parola üretimi, ayrı SQL testi ve kalıcı varyant ID'lerini koruyarak veritabanı taşıma adımlarını içerir. Git pull veritabanını ve `.env` dosyasını taşımaz.
 
+**Hazır veritabanı yedeğiyle evde kurulum:** kullanıcıdan/Drive'dan ZIP paketini alıp [doğrudan geri yükleme rehberini](docs/RESTORE-BACKUP.md) uygulayın. Yedek tüm mevcut kalıcı ID'leri korur; GitHub'a eklenmez.
+
 ## Çalıştırma
 
 .NET 10 SDK, Docker Compose ve Python 3 gereklidir. Repo kökünde:

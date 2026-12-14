@@ -21,6 +21,16 @@
 - `DOTNET_CMD` ile yerel SDK seçilerek yeni `test-postgres.py` gerçek Docker PostgreSQL'e karşı çalıştırıldı: 6 geçti, 0 başarısız, 0 atlanan. Öncesindeki build: 0 hata, 0 uyarı.
 - `.env`, yerel parola, veritabanı yedekleri, `.DS_Store` ve build çıktıları gönderim dışında kontrol edildi. Yedek/geri yükleme komutları bu oturumda gerçek kullanıcı verisine uygulanmadı.
 
+### Ev bilgisayarına taşınacak hazır yedek
+
+- 14 Aralık 2026, 11:33 UTC: gerçek yerel `hotmigrator` veritabanı PostgreSQL custom archive olarak yedeklendi. ZIP: `hotmigrator-home-20261214T113353505390Z.zip`; dump adı paket içinde `home-transfer/hotmigrator.dump`.
+- Dump 960591 bayt; SHA-256 `09fce7ac9332045b6d3b9e41f86e129114974f609222222b90be131a285ebe0e`.
+- Boş `hotmigrator_restorecheck_20261214t113353505390z` veritabanına gerçek `pg_restore --single-transaction` yapıldı. 8587 satır, 8587 ayrı ID, 39 dosya eşleşti. Kalıcı ID listesi MD5 `75bfec180d319eb437a24dfee74f2c0a`.
+- Sıralı tüm katalog satırlarının SHA-256 değeri kaynakta ve geri yüklenen veritabanında `e8cd38c88d3a87bbb7419558733bc32170928e12d0029580221ef9542d62089b` olarak eşleşti. Yedekleme sırasında kaynak değişmediği yeniden kontrol edildi. Kaynak kataloğa yazılmadı.
+- ZIP içeriği ve CRC kontrolü, dump SHA-256 ile paket manifest/checksum eşleşmesi doğrulandı. ZIP 916820 bayt; SHA-256 `77e3a99aa19e2e877249a79e435bd438adb5e9cc7e73d9cceb6438181aa4fa5a`.
+- Paket yalnız dump, dump checksum'u, manifest ve kurulum MD dosyasını içerir; `.env`/rol parolaları dahil değildir. Drive'a yükleme kullanıcıya bırakıldı; paket Git dışında `backups/` altında korunuyor. Doğrulama veritabanı da silinmedi.
+- `docs/RESTORE-BACKUP.md`, yerel kurulum rehberi ve Codex çalışma devri hazır yedeği ilk SQL kaydından önce yükleyecek şekilde güncellendi. Ev bilgisayarında henüz çalıştırılmadı.
+
 ## Önceki Cloud doğrulaması
 
 - .NET SDK 10.0.405 ile uygulama ve test projeleri derlendi.

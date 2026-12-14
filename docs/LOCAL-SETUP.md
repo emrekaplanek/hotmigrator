@@ -2,6 +2,8 @@
 
 Bu rehber evde sıfırdan kurulum ve iki bilgisayarda sırayla geliştirme içindir. İlk uygulama commit'i `48e644d`, ana dal `main`, repo `https://github.com/emrekaplanek/hotmigrator`.
 
+**Evde hazır yedekle devam et:** Drive'a taşınacak `hotmigrator-home-20261214T113353505390Z.zip` paketi hazırlandı ve ayrı veritabanına geri yüklenerek doğrulandı. Yeni bilgisayarda doğrudan [hazır yedekten kurulum rehberini](RESTORE-BACKUP.md) izle. Paket GitHub'da yoktur; ZIP'i Drive'dan indirip `backups/home-transfer/` dizinine aç. Kataloğu sıfırdan yeniden üretmek yerine yedeği boş `hotmigrator` veritabanına yükle; mevcut kalıcı ID'ler korunur.
+
 ## 1. Codex'e verilecek başlangıç talimatı
 
 ```text
@@ -13,8 +15,10 @@ Bu makinenin mimarisini ve SDK/Docker/grafik ortamını kontrol et.
 Gerekli yerel ortamı kur, build ve ayrı veritabanında testleri çalıştır,
 masaüstü uygulamasını gerçek grafik oturumunda açıp inceleme akışını doğrula.
 Mevcut .env ve PostgreSQL volume'unu koru; sırları gösterme veya Git'e ekleme.
-Git'in veritabanını taşımadığını dikkate al; başka bilgisayarla aynı kalıcı
-variant_id'ler gerekiyorsa importtan önce yedek/geri yükleme bölümünü uygula.
+Drive'dan indirdiğim hazır veritabanı yedeğini kullan. Önce
+docs/RESTORE-BACKUP.md adımlarını izle; checksum'u doğrula, boş yerel
+hotmigrator veritabanına yükle ve kalıcı ID parmak izini kontrol et.
+ZIP bu bilgisayarda yoksa onu istemeden bağımsız yeni katalog üretme.
 Ana HotCollect reposuna dokunma. Yeni özellik geliştirmeden önce durumunu raporla.
 ```
 
@@ -97,6 +101,10 @@ Port yalnız `127.0.0.1` üzerinde yayınlanır. DBeaver için PostgreSQL bağla
 
 54329 başka bir servis tarafından kullanılıyorsa o servisi körlemesine kapatma; önce çakışmayı belirle. Host portunu değiştirmen gerekirse Compose ve iki Python çalıştırıcısının bağlantı ayarlarını birlikte güncelle.
 
+### 4a. Hazır yedeği uygulamadan önce yükle
+
+Evde devam için [RESTORE-BACKUP.md](RESTORE-BACKUP.md) dosyasındaki checksum, boş hedef kontrolü, `pg_restore` ve ID doğrulama adımlarını bu noktada uygula. Bu işlemden önce uygulamadan SQL'e snapshot kaydetme. Aynı kaynak verisini boş veritabanına yeniden import etmek mevcut Mac'in kalıcı ID'lerini getirmez.
+
 ## 5. Build ve test
 
 ```sh
@@ -134,7 +142,7 @@ Script repo konumunu otomatik bulur, `HOTMIGRATOR_DB` bağlantısını Compose p
 2. “Snapshot'ı incele” ile 39 dosya ve 8587 satırı doğrula. Bu adım SQL'e yazmaz.
 3. `CFH97` araması iki ayrı varyantı göstermeli. Kayıt seçilince onaylı katalog alanları açılmalı; arama değişince eski ayrıntı temizlenmeli.
 4. `HYX26_1` ayrıntısında `mainline_index: null`, `series_index: "2/10"` korunmalı.
-5. Aynı kalıcı kimlikleri korumak istiyorsan ilk kayıttan önce aşağıdaki yedek bölümünü uygula. Yeni bağımsız katalog isteniyorsa **yerel hotmigrator veritabanına** kayıt yapacağını açıkça belirterek ikinci düğmeyi kullan.
+5. Hazır yedek geri yüklendiyse katalog SQL'de zaten hazırdır; tekrar kaydetmek zorunlu değildir. Uygulama SQL'deki kayıtları başlangıçta listelemez, listeyi JSON incelemesinden doldurur. Yeniden kaydetmek mevcut kaynak eşlemesinin ID'lerini korur. Yedek olmadan yeni bağımsız katalog oluşturmak ancak bu ayrım açıkça kabul edilmişse yapılmalıdır.
 
 2027 kısmi; 8587 satır benzersiz araç modeli sayısı değildir. Kaynak commit'ini, veri kararlarını veya kapsamı kendiliğinden değiştirme.
 
