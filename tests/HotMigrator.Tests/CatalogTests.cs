@@ -1,10 +1,11 @@
 using HotMigrator;
 using System.Text.Json.Nodes;
 using Npgsql;
+using System.Runtime.CompilerServices;
 using Xunit;
 namespace HotMigrator.Tests;
 public sealed class DatabaseFactAttribute : FactAttribute {
- public DatabaseFactAttribute() { if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("HOTMIGRATOR_TEST_DB"))) Skip = "HOTMIGRATOR_TEST_DB gerekli"; }
+ public DatabaseFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber) { if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("HOTMIGRATOR_TEST_DB"))) Skip = "HOTMIGRATOR_TEST_DB gerekli"; }
 }
 public class CatalogTests {
  [Fact] public void ProjectionPreservesEmptyValuesAndSelectedFields() {

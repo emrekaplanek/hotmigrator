@@ -1,0 +1,189 @@
+# Yeni bilgisayarda kurulum ve Codex ile devam etme
+
+Bu rehber evde sıfırdan kurulum ve iki bilgisayarda sırayla geliştirme içindir. İlk uygulama commit'i `48e644d`, ana dal `main`, repo `https://github.com/emrekaplanek/hotmigrator`.
+
+## 1. Codex'e verilecek başlangıç talimatı
+
+```text
+Bu bilgisayarda HotMigrator geliştirmesine devam edeceğiz.
+Repo: https://github.com/emrekaplanek/hotmigrator, ana dal main.
+Önce AGENTS.md, README.md, docs/LOCAL-SETUP.md ve orada belirtilen
+veri modeli/kaynak/doğrulama belgelerini oku. Git değişikliklerimi koru.
+Bu makinenin mimarisini ve SDK/Docker/grafik ortamını kontrol et.
+Gerekli yerel ortamı kur, build ve ayrı veritabanında testleri çalıştır,
+masaüstü uygulamasını gerçek grafik oturumunda açıp inceleme akışını doğrula.
+Mevcut .env ve PostgreSQL volume'unu koru; sırları gösterme veya Git'e ekleme.
+Git'in veritabanını taşımadığını dikkate al; başka bilgisayarla aynı kalıcı
+variant_id'ler gerekiyorsa importtan önce yedek/geri yükleme bölümünü uygula.
+Ana HotCollect reposuna dokunma. Yeni özellik geliştirmeden önce durumunu raporla.
+```
+
+## 2. Gereksinimler ve makine kontrolü
+
+- Git ve GitHub repo erişimi.
+- **.NET 10 SDK**; yalnız runtime veya .NET 8 yeterli değildir. `global.json` SDK `10.0.100` ve `rollForward: latestFeature` kullanır; 10.0.405 ile doğrulandı. Dosyayı kurulu eski SDK'ya uydurmak için değiştirme.
+- Çalışan Docker Desktop veya Docker Engine ve `docker compose`.
+- Python 3; scriptler yalnız standart kütüphane kullanır, pip kurulumu gerekmez.
+- Grafik masaüstü oturumu. macOS/Windows'ta uygulama host üzerinde açılır; Docker yalnız PostgreSQL içindir. Linux'ta Avalonia/Skia için dağıtıma uygun X11/font ve yerel grafik bağımlılıkları da gerekir. Headless/SSH ortamında GUI doğrulanmış sayılmaz.
+- GitHub Raw ve NuGet'e ağ erişimi; snapshot yüklemesi sabit kaynak JSON'larını ağdan okur.
+
+macOS/Linux terminalinde:
+
+```sh
+uname -m
+dotnet --info
+python3 --version
+docker version
+docker compose version
+docker context show
+```
+
+Apple Silicon için arm64, Intel için x64 SDK kullan. Önceki Mac x64 idi; ev bilgisayarının aynı olduğunu varsayma. SDK `~/.dotnet` altına kurulduysa o terminal için `export PATH="$HOME/.dotnet:$PATH"` kullan. Cloud ortamının `/workspace` yollarını veya `DOTNET_CLI_HOME` / `NUGET_PACKAGES` ayarlarını kopyalama.
+
+Windows PowerShell'de `dotnet --info`, `python --version`, `docker version`, `docker compose version` kullan; aşağıdaki Python komutlarında `python3` yerine `python` yaz. Python `os`/platform bilgisi ve .NET RID çıktısıyla mimariyi kontrol et. Repo için bilgisayarına uygun bir dizin seç; eski Mac'in mutlak dizinini kullanma.
+
+## 3. Repo ve yerel parola
+
+İlk kurulumda, kendi proje dizininde:
+
+```sh
+git clone https://github.com/emrekaplanek/hotmigrator.git
+cd hotmigrator
+git status --short --branch
+```
+
+Repo zaten varsa yeniden clone etme; önce durumunu incele. Çalışma ağacı temizken:
+
+```sh
+git switch main
+git pull --ff-only origin main
+```
+
+Yerel değişiklik varsa pull öncesinde onları inceleyip uygun commit/branch ile koru. `reset --hard`, `clean -fd` veya force push ile çalışmaları silme.
+
+Docker çalışırken, repo kökünde:
+
+```sh
+python3 scripts/init-local.py
+```
+
+Bu komut mevcut `.env` dosyasını değiştirmez. Dosya yoksa `.env.example` üzerinden güçlü rastgele parola üretir, parolayı göstermez; POSIX sistemlerde dosya izni 0600 olur. Varsayılan `hotmigrator_catalog-data` volume'u mevcut ama `.env` yoksa durur; eski veritabanına rastgele yeni parola atamaz.
+
+Bu rehber varsayılan Compose proje adı `hotmigrator` içindir. Daha önce özel `COMPOSE_PROJECT_NAME`, `docker compose -p`, farklı Docker context'i veya elle belirlenmiş volume kullandıysan kurulum scriptinden önce bunları incele. Script yalnız varsayılan volume adını kontrol eder; özel volume'u otomatik tespit etmez.
+
+**Mevcut volume varsa:** ona ait mevcut parolayı güvenli biçimde `.env` içine yerleştir. Başka bilgisayarda yeni/boş bir volume açıyorsan yeni yerel parola kullanabilirsin. `.env` dosyası veya parola Git üzerinden taşınmaz. Compose ortam değişkenleri `.env` değerlerini geçersiz kılabilir; terminalde eski `POSTGRES_PASSWORD` tanımlı olmadığını değerini yazdırmadan kontrol et.
+
+`docker compose config` çıktısı sır içerir; terminale veya Codex çıktısına basma. Scriptler bu çıktıyı bellekte okuyarak parolayı yalnız gerekli sürece aktarır.
+
+## 4. PostgreSQL'i başlat
+
+```sh
+docker compose up -d --wait
+docker compose ps
+```
+
+Beklenen servis `db`, image `postgres:17`, durum healthy. Bağlantı:
+
+| Alan | Değer |
+|---|---|
+| Host | `localhost` |
+| Host portu | `54329` |
+| Container portu | `5432` |
+| Database / username | `hotmigrator` |
+| Password | Yerel `.env` içindeki `POSTGRES_PASSWORD` |
+| Kalıcı volume | Varsayılan projede `hotmigrator_catalog-data` |
+
+Port yalnız `127.0.0.1` üzerinde yayınlanır. DBeaver için PostgreSQL bağlantısında bu değerleri kullan; yerel bağlantıda SSL gerekmez. Tablo ilk SQL kaydından sonra `public.catalog_variants` altında oluşur. Docker içindeki başka bir uygulama için `localhost` host Mac anlamına gelmez; ağ topolojisi ayrıca ele alınmalıdır.
+
+54329 başka bir servis tarafından kullanılıyorsa o servisi körlemesine kapatma; önce çakışmayı belirle. Host portunu değiştirmen gerekirse Compose ve iki Python çalıştırıcısının bağlantı ayarlarını birlikte güncelle.
+
+## 5. Build ve test
+
+```sh
+dotnet build src/HotMigrator
+python3 scripts/test-postgres.py
+```
+
+Test scripti yerel Compose servisi içinde ayrı **`hotmigrator_test`** veritabanını gerekirse oluşturur. Bağlantıyı parola göstermeden yalnız test sürecine `HOTMIGRATOR_TEST_DB` olarak verir. Uygulamanın `hotmigrator` veritabanını hedeflemez. Test veritabanı/satırları sonrasında korunur; paylaşılan/üretim veritabanı olarak kullanma. Aynı test veritabanında eşzamanlı test turları başlatma.
+
+Mevcut test paketi 6 test içerir. SQL entegrasyonu gerçek 8587 kayıtlık snapshot'ı iki kez yazar; satır sayısı, kalıcı ID'ler, jant varyantları, null numara, fotoğraf URL dizileri ve 1/43 ölçekleri kontrol edilir. Testte 6 geçti / 0 atlanan sonucu beklenir; hata veya atlama varsa nedenini açıkça raporla. Yeni makinenin sonucu önceki doğrulamadan bağımsızdır.
+
+Yalnız SQL olmadan test için, `HOTMIGRATOR_TEST_DB` tanımlı olmayan bir süreçte:
+
+```sh
+dotnet test tests/HotMigrator.Tests
+```
+
+Bu durumda 5 test geçer, 1 SQL testi atlanır; SQL doğrulaması yapılmış sayılmaz. Headless pencere testi de gerçek GUI kontrolü yerine geçmez. SQL işleminin ortasında iptal/hata ile rollback mevcut altı testte ayrıca zorlanmaz.
+
+Birden fazla SDK çalıştırıcısı varsa Python scriptlerine `DOTNET_CMD` ortam değişkeniyle uygun `dotnet` dosyasını seçebilirsin. Örneğin macOS/Linux'ta:
+
+```sh
+DOTNET_CMD="$HOME/.dotnet/dotnet" python3 scripts/test-postgres.py
+```
+
+## 6. Masaüstü uygulamasını aç
+
+```sh
+python3 scripts/run-local.py
+```
+
+Script repo konumunu otomatik bulur, `HOTMIGRATOR_DB` bağlantısını Compose parolasından üretir ve `dotnet run --project src/HotMigrator` çalıştırır. `.env` masaüstü uygulaması tarafından kendiliğinden okunmaz; script bu aktarımı sağlar. Başlangıç çıktısında sır içermeyen SQL hedefi gösterilir: **localhost:54329 / hotmigrator**.
+
+1. Başlangıçta SQL kaydetme düğmesi devre dışı olmalı.
+2. “Snapshot'ı incele” ile 39 dosya ve 8587 satırı doğrula. Bu adım SQL'e yazmaz.
+3. `CFH97` araması iki ayrı varyantı göstermeli. Kayıt seçilince onaylı katalog alanları açılmalı; arama değişince eski ayrıntı temizlenmeli.
+4. `HYX26_1` ayrıntısında `mainline_index: null`, `series_index: "2/10"` korunmalı.
+5. Aynı kalıcı kimlikleri korumak istiyorsan ilk kayıttan önce aşağıdaki yedek bölümünü uygula. Yeni bağımsız katalog isteniyorsa **yerel hotmigrator veritabanına** kayıt yapacağını açıkça belirterek ikinci düğmeyi kullan.
+
+2027 kısmi; 8587 satır benzersiz araç modeli sayısı değildir. Kaynak commit'ini, veri kararlarını veya kapsamı kendiliğinden değiştirme.
+
+Durdurma:
+
+```sh
+docker compose stop
+```
+
+Bu komut veriyi korur. **`docker compose down -v` kullanma.** `.env` parolasını değiştirmek mevcut PostgreSQL kullanıcısının parolasını değiştirmez.
+
+## 7. İki bilgisayar arasında kod ve veri ayrımı
+
+**Kod:** Çalışma sonunda ilgili değişiklikleri commit edip pushla. Diğer bilgisayarda çalışmaya başlamadan önce yerel değişiklikleri kontrol et, temiz ağaçta `git pull --ff-only origin main` çalıştır. Her bilgisayarda `.env`, SDK, Docker volume'u ve test sonuçları yereldir. Aynı anda iki makinede değişiklik yapıldıysa dal/merge ile uzlaştır; force push yapma.
+
+**Veri:** Clone/pull, eski Mac'teki 8587 satırı veya `variant_id` değerlerini getirmez. Boş veritabanına snapshot'ı yeniden kaydetmek aynı kaynak kayıtlarına yeni rastgele Guid üretir. Varyant ID'leri başka uygulamalarda kullanılıyorsa bu yöntemle kimlik sürekliliği sağlanmaz. Aynı kimlikler için katalog yedeğini güvenli biçimde taşı ve boş hedef veritabanına geri yükle. İki bilgisayarın veritabanları otomatik eşitlenmez veya birleştirilmez.
+
+### Yedek al ve güvenli biçimde taşı
+
+Kaynak bilgisayarda `backups` dizini oluştur; aşağıdaki dosya adı daha önce kullanılmışsa yeni bir ad seç. Örnek macOS/Linux komutları:
+
+```sh
+mkdir -p backups
+docker compose exec -T db pg_dump -U hotmigrator -d hotmigrator -Fc --no-owner --no-privileges -f /tmp/hotmigrator-transfer.dump
+docker compose cp db:/tmp/hotmigrator-transfer.dump backups/hotmigrator-transfer.dump
+```
+
+PowerShell'de dizini `New-Item -ItemType Directory -Force backups` ile oluştur; Docker komutları aynıdır. Dump için shell binary yönlendirmesi kullanılmaz.
+
+`backups/` ve `*.dump` Git tarafından yok sayılır. Yedeği Git'e eklemeden güvenli bir kanalla hedef bilgisayara taşı. Yedekler katalog verisini ve kimliklerini içerir; bu komut kullanıcı parolasını/rolleri dışa aktarmaz. Yerel `.env` parolası her bilgisayarda farklı olabilir.
+
+### Boş hedefe geri yükle
+
+Hedef bilgisayarda kendi `.env` dosyasını oluşturup Compose'u başlat. Henüz uygulamadan katalog kaydetme. Aşağıdaki salt okunur kontrolün sonucu null olmalı:
+
+```sh
+docker compose exec -T db psql -U hotmigrator -d hotmigrator -c "SELECT to_regclass('public.catalog_variants');"
+```
+
+Tablo zaten varsa **dur**; kullanıcı verisini silme veya üzerine zorla geri yükleme. Ayrı boş hedef/yedek planını netleştir. Boş hedefte:
+
+```sh
+docker compose cp backups/hotmigrator-transfer.dump db:/tmp/hotmigrator-transfer.dump
+docker compose exec -T db pg_restore -U hotmigrator -d hotmigrator --single-transaction --exit-on-error --no-owner --no-privileges /tmp/hotmigrator-transfer.dump
+docker compose exec -T db psql -U hotmigrator -d hotmigrator -c "SELECT count(*), count(DISTINCT variant_id) FROM public.catalog_variants;"
+```
+
+Mevcut tam snapshot yedeğinde iki sayı da 8587 olmalı; kaynak ve hedefte örnek `variant_id` değerlerinin aynı olduğunu ayrıca doğrula. Geri yükleme sonrası aynı snapshot'ın upsert'i mevcut ID'leri korur. Dump dosyalarını kullanıcı talimatı olmadan silme veya Git'e ekleme.
+
+## 8. Oturum sonu raporu
+
+Codex; commit/branch durumunu, makine/SDK mimarisini, build sonucunu, SQL testi dahil gerçek test sayısını, GUI gözlemini, kullanılan veritabanını ve kalan sorunları kısa raporlamalı. `docs/VALIDATION.md` içinde eski ortam sonuçlarını yeni ortam sonuçlarından ayırmalı. İlk yerel Mac doğrulaması orada kayıtlıdır.

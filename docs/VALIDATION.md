@@ -1,5 +1,28 @@
 # Doğrulama — 14 Aralık 2026
 
+## Yerel Mac doğrulaması
+
+- macOS 26.2, x64; kullanıcı dizininde .NET SDK 10.0.405, `global.json` değişmeden kullanıldı. Cloud yol/önbellek ayarları taşınmadı.
+- `dotnet build src/HotMigrator`: 0 hata, 0 uyarı.
+- `dotnet test tests/HotMigrator.Tests`: 6 geçti, 0 başarısız, 0 atlanan. `HOTMIGRATOR_TEST_DB` yalnız ayrı `hotmigrator_test` veritabanına yönlendirildi. Gerçek snapshot iki kez yazılarak kalıcı ID ve veri kontrolleri yerelde doğrulandı.
+- Docker Desktop üzerinde PostgreSQL 17.12 sağlıklı; port yalnız `127.0.0.1:54329`, kalıcı volume `hotmigrator_catalog-data`.
+- Gerçek Mac grafik oturumunda başlangıçta SQL düğmesinin devre dışı olduğu, 39 dosyalık incelemenin 8587 kaydı doğruladığı, arama ve kayıt ayrıntıları kontrol edildi. Grafik araç erişimi için yalnız yok sayılan build dizininde geçici `.app` sarmalayıcısı oluşturuldu.
+- Kullanıcının masaüstü uygulamasından kaydettiği yerel `hotmigrator` kataloğunda 8587 ayrı kalıcı ID, 39 kaynak dosya, 8527 dolu fotoğraf URL dizisi ve 36 adet 1/43 ölçek doğrulandı. CFH97 varyantlarının jantları ayrı; HYX26 koleksiyon numarası JSON null ve seri numarası `2/10` kaldı.
+- Arama değişince önceki seçimin ayrıntısının kalması düzeltildi; yeniden başlatılan gerçek arayüzde ayrıntının temizlendiği ve yeni kaydın seçilebildiği doğrulandı. xUnit özel test özniteliğinin kaynak konumu uyarısı giderildi.
+- README entegrasyon testi örneği ayrı veritabanını kullanacak şekilde düzeltildi. `scripts/run-local.py`, Compose parolasını göstermeden `HOTMIGRATOR_DB` üzerinden yalnız uygulama sürecine aktarır.
+- Yeni `.env` rastgele güçlü parola ile 0600 izinlerinde oluşturuldu, Git tarafından yok sayılıyor. Sırlar kayda veya belgelere yazılmadı. Ana HotCollect reposuna dokunulmadı.
+- SQL sırasında iptal/hata ile rollback ayrıca çalışma zamanında zorlanmadı; mevcut altı test bu senaryoları kapsamıyor.
+
+### İki bilgisayarlı geliştirme devri için ek kontrol
+
+- `AGENTS.md` ve `docs/LOCAL-SETUP.md` eklendi; sıfırdan kurulum, Codex başlangıç talimatı, Git akışı ve kalıcı ID'leri koruyarak yedek taşıma açıklandı. Başka bir bilgisayarda henüz kurulum yapılmadı; Windows/arm64 doğrulaması olarak sunulmaz.
+- `scripts/init-local.py`: mevcut gerçek `.env` değiştirilmeden çalıştı. Geçici dizin ve simüle Docker çıktısıyla yeni parola üretimi, 0600 izni, mevcut `.env` koruması ve `.env` yokken mevcut volume'a parola üretmeme davranışı kontrol edildi.
+- `scripts/run-local.py` / `scripts/test-postgres.py`: süreç ortamına parola aktarımı, bağlantı dizgesinde özel karakter tırnaklaması ve ayrı test veritabanını oluşturma/koruma dalları simüle süreç çağrılarıyla kontrol edildi. Parola komut argümanlarına yazılmadı.
+- `DOTNET_CMD` ile yerel SDK seçilerek yeni `test-postgres.py` gerçek Docker PostgreSQL'e karşı çalıştırıldı: 6 geçti, 0 başarısız, 0 atlanan. Öncesindeki build: 0 hata, 0 uyarı.
+- `.env`, yerel parola, veritabanı yedekleri, `.DS_Store` ve build çıktıları gönderim dışında kontrol edildi. Yedek/geri yükleme komutları bu oturumda gerçek kullanıcı verisine uygulanmadı.
+
+## Önceki Cloud doğrulaması
+
 - .NET SDK 10.0.405 ile uygulama ve test projeleri derlendi.
 - 6 test geçti, 0 başarısız, 0 atlanan (HOTMIGRATOR_TEST_DB verilerek).
 - Avalonia headless testi pencereyi açıp başlangıç düğmelerini doğruladı. Gerçek Windows/Linux grafik oturumunda görsel/kullanıcı etkileşim testi yapılmadı.

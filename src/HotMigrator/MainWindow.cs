@@ -50,6 +50,8 @@ public sealed class MainWindow : Window {
   Closing += (_,_) => operation?.Cancel();
  }
  void Refresh() {
+  list.SelectedIndex = -1;
+  details.Text = "";
   var q = search.Text ?? "";
   visible = rows.Where(r => (r.Title + " " + r.Id + " " + r.Path).Contains(q,StringComparison.OrdinalIgnoreCase)).ToList();
   list.ItemsSource = visible.Select(r => $"{r.Path} | {r.Id} | {r.Title}").ToList();

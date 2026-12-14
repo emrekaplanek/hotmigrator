@@ -1,5 +1,13 @@
 bin/
 obj/
 .env
+.env.*
+!.env.example
 *.user
 TestResults/
+.DS_Store
+__pycache__/
+*.pyc
+backups/
+*.dump
+*.backup

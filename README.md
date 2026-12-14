@@ -2,21 +2,33 @@
 
 HotCollect'ten bağımsız katalog çekme masaüstü uygulaması. C# / .NET 10, Avalonia, PostgreSQL (Docker Compose). Windows, Linux ve macOS için kaynak koddan çalıştırılır. Ana HotCollect'e bağlantı, Showcase, scraper ve piyasa değerlemesi yoktur.
 
+**Yeni bilgisayarda veya Codex ile devam etmek için:** önce [AGENTS.md](AGENTS.md) ve [yerel kurulum / çalışma devri rehberini](docs/LOCAL-SETUP.md) okuyun. Rehber sıfırdan kurulum, güvenli parola üretimi, ayrı SQL testi ve kalıcı varyant ID'lerini koruyarak veritabanı taşıma adımlarını içerir. Git pull veritabanını ve `.env` dosyasını taşımaz.
+
 ## Çalıştırma
 
-.NET 10 SDK ve Docker Compose gereklidir. Repo kökünde:
+.NET 10 SDK, Docker Compose ve Python 3 gereklidir. Repo kökünde:
 
 ```sh
-cp .env.example .env
-# .env içindeki parolayı yerel bir parola ile değiştirin.
+python3 scripts/init-local.py
 docker compose up -d --wait
-# Aşağıdaki parolayı .env ile eşleştirin; bağlantı bilgisini Git'e eklemeyin.
-export HOTMIGRATOR_DB='Host=localhost;Port=54329;Database=hotmigrator;Username=hotmigrator;Password=YOUR_LOCAL_PASSWORD'
-dotnet run --project src/HotMigrator
+python3 scripts/run-local.py
 ```
 
-PowerShell: `$env:HOTMIGRATOR_DB = 'Host=localhost;Port=54329;Database=hotmigrator;Username=hotmigrator;Password=YOUR_LOCAL_PASSWORD'`.
+Windows PowerShell'de `python3` yerine `python` kullanın. Elle başlatma için uygulama `HOTMIGRATOR_DB` ortam değişkenini okur; bağlantı şablonu `Host=localhost;Port=54329;Database=hotmigrator;Username=hotmigrator;Password=<yerel parola>` olur. Sırları komut geçmişine veya Git'e yazmayın.
 Linux'ta grafik oturumu ve Avalonia'nın yerel X11/font bağımlılıkları gerekir. Docker yalnız veritabanını çalıştırır; masaüstü uygulaması host üzerinde çalışır.
+
+### Yerel Mac ortamı
+
+SDK kullanıcı dizinine (`~/.dotnet`) kuruluysa terminalde `export PATH="$HOME/.dotnet:$PATH"` kullanın. `dotnet --info` çıktısında .NET 10 ve Mac mimarinize uygun SDK görünmelidir. Cloud'a özgü `DOTNET_CLI_HOME` veya `NUGET_PACKAGES` ayarları gerekmez.
+
+Mevcut `.env` dosyasını koruyun. Compose veritabanını başlattıktan sonra Python 3 ile bağlantıyı yalnız uygulama sürecine aktarabilirsiniz; parola ekrana veya komut satırı argümanlarına yazılmaz:
+
+```sh
+docker compose up -d --wait
+python3 scripts/run-local.py
+```
+
+Bu komut `hotmigrator` veritabanını hedefler; snapshot inceleme SQL'e yazmaz. Durdurmak için `docker compose stop` kullanın. Kalıcı veriyi korumak için `docker compose down -v` çalıştırmayın. Mevcut volume üzerinde `.env` parolasını değiştirmek PostgreSQL kullanıcısının parolasını değiştirmez.
 
 1. **Snapshot'ı incele** 39 sabit JSON dosyasını okur, dosya ve kategori toplamlarını doğrular. SQL'e yazmaz.
 2. Arama kutusuyla model, kaynak ID/SKU, yıl veya kategori ara; kayıt seçerek onaylı alanları gör.
@@ -29,9 +41,10 @@ Fotoğraflar yalnız URL dizisi olarak tutulur; indirilmez, görsel olarak göst
 
 ```sh
 dotnet build src/HotMigrator
+# SQL dahil tüm testler; ayrı yerel hotmigrator_test gerekirse oluşturulur:
+python3 scripts/test-postgres.py
+# HOTMIGRATOR_TEST_DB olmayan bir süreçte SQL testi atlanır:
 dotnet test tests/HotMigrator.Tests
-# Entegrasyon testi için ayrı, boş/test amaçlı PostgreSQL veritabanı kullanın:
-HOTMIGRATOR_TEST_DB="$HOTMIGRATOR_DB" dotnet test tests/HotMigrator.Tests
 ```
 
 [Veri modeli ve kararlar](docs/DATA-MODEL.md) · [Sabit kaynaklar](docs/SOURCES.md)
