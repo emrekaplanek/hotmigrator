@@ -61,3 +61,8 @@
 Test komutları README'dedir. Entegrasyon testini paylaşılan/üretim veritabanına yönlendirmeyin; gerçek snapshot'ı test veritabanına yazar. HOTMIGRATOR_TEST_DB yoksa yalnız entegrasyon testi atlanır; bu durum SQL doğrulaması değildir.
 
 Cloud makinesinde SDK /workspace/.dotnet altına kuruldu. DOTNET_CLI_HOME=/workspace/.dotnet-cli ve NUGET_PACKAGES=/workspace/.nuget kullanıldı. Sandbox named mutex erişimini engellediğinden .NET test komutu onaylı genişletilmiş izinle çalıştırıldı. Kendi bilgisayarında standart SDK kurulumu yeterlidir.
+
+### 16 Aralık 2026 — Windows Docker Desktop yerel CDN
+
+Ayrı cdn Compose projesinde 127.0.0.1:8097 üzerinden altı farklı WebP için ardışık GET istekleri 200 MISS ve 200 HIT verdi. node verify.mjs ilk 51 dosyanın SHA-256 değerini HTTP üzerinden doğruladı (23 ve 28). 37.143 URL'nin indirilmesi test sırasında devam ediyordu. 8.587 kaydın 60 tanesinde URL yok. .NET kodu değişmedi, .NET testleri çalıştırılmadı.
+Temiz klasörde npm ci, Sharp yükleme, Node sözdizimi ve Compose yapılandırması doğrulandı. Mevcut sunucuda 333 hazır URL için 312 benzersiz dosya HTTP doğrulamasından geçti. Yeni makinede tam geri yükleme denenmedi.

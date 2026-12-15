@@ -49,7 +49,7 @@ Veriyi korumak için `docker compose stop` kullan; `docker compose down -v` çal
 - `HYX26_1`: `mainline_index` JSON null, `series_index` `"2/10"`. Alanları birleştirme veya eksik numarayı doldurma.
 - Ölçeği 1/64 varsayma; 1/43 kayıtlar var. Kaynakta olmayan marka/nadirlik tahmin etme.
 - Null, eksik anahtar, boş metin ve boş dizi ayrımını koru.
-- Fotoğraflar yalnız URL dizisi; indirme/gösterim kapsam dışı, yeniden kullanım hakları doğrulanmadı.
+- Katalog yalnız fotoğraf adreslerini saklar. Ayrı yerel CDN kurulumu için cdn/README.md dosyasını izle. Yeniden kullanım hakları doğrulanmadı.
 - Ertelenen `casting_designer`, `art_director`, `window_colors` alanlarını tam model belgelerinden silme.
 - SQL yazımı tek transaction; iptal/hata tamamlanmamış işlemi geri almalıdır. SQL testleri artık ilk satır yazıldıktan sonra hata/iptal durumunda rollback'i de kontrol eder.
 

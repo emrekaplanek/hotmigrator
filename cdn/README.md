@@ -1,0 +1,44 @@
+# HotCollect için yerel görsel servisi
+
+Docker Compose v2, Linux konteynerleri, Python 3 ve Node.js 24 kullanın. Kurulum için .NET gerekmez. Komutları `hotmigrator` adlı depo klasöründen başlatın. Windows'ta gerekirse `python3` yerine `py -3` kullanın.
+
+## 1. PostgreSQL 17
+
+Mevcut araç kimliklerini korumak için [yedek rehberinin](../docs/RESTORE-BACKUP.md) ilk beş adımını uygulayın. Yedek yoksa kullanıcıdan isteyin. Boş veritabanına yeniden import farklı kimlikler üretir. Mevcut kurulumu açmak için aşağıdaki komutlar yeterlidir.
+
+```sh
+python3 scripts/init-local.py
+docker compose up -d --wait db
+docker compose exec -T db psql -U hotmigrator -d hotmigrator -c "SELECT count(*) FROM catalog_variants;"
+```
+
+Beklenen katalog 8.587 satırdır. PostgreSQL yalnızca 127.0.0.1:54329 üzerinden yayımlanır. İndirici Docker üzerinden `hotmigrator-db-1` konteynerini okur. Compose proje adını değiştirmeyin. Parolayı ve volume'u koruyun.
+
+## 2. NGINX ve Varnish
+
+Varsayılan depolama klasörü `cdn/data` olur. Başka bir disk için ilk çalıştırmadan önce **cdn/.env** dosyasında `IMAGE_ROOT=D:/HotMigratorImages` gibi mutlak bir yol belirleyin. Kök dizindeki PostgreSQL .env dosyasını değiştirmeyin. Eski makineden taşıyorsanız indirme durmuşken public klasörünü ve photos.sqlite dosyasını varsa WAL ve SHM dosyalarıyla birlikte aynı dizine kopyalayın. Bunlar Git'te bulunmaz.
+
+```sh
+cd cdn
+npm ci
+docker compose up -d
+docker compose ps
+node sync.mjs
+```
+
+Yalnızca indirme izniniz olan katalogda çalıştırın. Görsellerin yeniden kullanım hakları doğrulanmadı. Tek bir indirme işlemi çalıştırın. Kesintiden sonra aynı komut sağlam dosyaları atlar ve eksikleri yeniden dener. Erişim reddi, yönlendirme veya hız sınırında durur. Yeniden denemeden önce sağlayıcının koşullarını ve bekleme süresini kontrol edin. Docker yeniden başlayınca indirici kendiliğinden başlamaz.
+
+## 3. Kontrol ve eşleme
+
+[Durum](http://127.0.0.1:8097/status.json) ilk senkronizasyondan sonra açılır. Her 10 başarıda yaklaşık bir kez güncellenir. `ready` doğrulanan URL, `files` benzersiz içerik, `failed` hata sayısıdır. Tam kapsam için ready ve total eşit, failed sıfır olmalıdır.
+
+İkinci terminalde cdn klasöründe çalıştırın.
+
+```sh
+node verify.mjs
+node verify.mjs --export > mapping.jsonl
+```
+
+İlk komut hazır dosyaları HTTP ile okuyup SHA-256 değerlerini ve iki Varnish düğümüne dağılımı denetler. İkinci komut yerel SQLite eşlemesini dışa aktarır. Her satırda variant_id, 1 tabanlı sıra, özgün URL, yol, hata ve yerel adres bulunur. Henüz inmeyenlerde local null olur. Bu dosyayı paylaşmayın.
+
+NGINX yönlendiricisi yalnızca 127.0.0.1:8097 üzerinde dinler. İki Varnish düğümü ve salt okunur NGINX kaynağı aynı makinededir. Diğer konteynerlerde 127.0.0.1 o konteynerin kendisidir. HotCollect bağlantısı ayrı yapılandırılır. Servisleri durdurmak için ilgili Compose klasöründe `docker compose stop` kullanın.

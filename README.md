@@ -6,6 +6,8 @@ HotCollect'ten bağımsız katalog çekme uygulaması. C# / .NET 10, Avalonia ma
 
 **Hazır veritabanı yedeğiyle evde kurulum:** kullanıcıdan/Drive'dan ZIP paketini alıp [doğrudan geri yükleme rehberini](docs/RESTORE-BACKUP.md) uygulayın. Yedek tüm mevcut kalıcı ID'leri korur; GitHub'a eklenmez.
 
+HotCollect için [PostgreSQL, NGINX ve Varnish kurulumunu](cdn/README.md) izleyin.
+
 ## Grafik arayüzü olmayan sunucu
 
 [Sunucu rehberi](docs/SERVER.md): Docker ile host üzerinde .NET veya grafik paketleri kurmadan CLI çalıştırabilirsiniz. Önce yerel ortamı oluşturup PostgreSQL'i başlatın; mevcut ID'ler gerekiyorsa hazır yedeği ilk importtan önce yükleyin.
@@ -52,7 +54,7 @@ Bu komut `hotmigrator` veritabanını hedefler; snapshot inceleme SQL'e yazmaz. 
 3. **Yerel SQL kataloğuna kaydet** seçili snapshot'ın bütün kayıtlarını tek transaction ile yerel veritabanına yazar. İlk kullanımda tablo oluşur. Tekrarda kaynak kimliğine göre günceller, kalıcı varyant ID'lerini korur. Kayıt silmez.
 4. İptal veya hata tamamlanmamış SQL transaction'ını geri alır. Çalışan ağ isteği zaman aşımı 60 saniyedir.
 
-Fotoğraflar yalnız URL dizisi olarak tutulur; indirilmez, görsel olarak gösterilmez. Kullanım hakları doğrulanmış değildir. Veritabanı JSONB sütunları, PostgreSQL SQL tablosu içinde seçilmiş alanların tür ve boşluklarını korur.
+Katalog yalnız fotoğraf adreslerini saklar. Ayrı yerel CDN görselleri indirip sunabilir. Kullanım hakları doğrulanmış değildir. Veritabanı JSONB sütunları, PostgreSQL SQL tablosu içinde seçilmiş alanların tür ve boşluklarını korur.
 
 ## Doğrulama
 

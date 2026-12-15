@@ -6,6 +6,8 @@ Bu rehber evde sıfırdan kurulum ve iki bilgisayarda sırayla geliştirme için
 
 **Evde hazır yedekle devam et:** Drive'a taşınacak `hotmigrator-home-20261214T113353505390Z.zip` paketi hazırlandı ve ayrı veritabanına geri yüklenerek doğrulandı. Yeni bilgisayarda doğrudan [hazır yedekten kurulum rehberini](RESTORE-BACKUP.md) izle. Paket GitHub'da yoktur; ZIP'i Drive'dan indirip `backups/home-transfer/` dizinine aç. Kataloğu sıfırdan yeniden üretmek yerine yedeği boş `hotmigrator` veritabanına yükle; mevcut kalıcı ID'ler korunur.
 
+HotCollect için yalnızca Docker servislerini kuracaksan [PostgreSQL ve CDN rehberini](../cdn/README.md) izle. Masaüstü kurulumu gerekmez.
+
 ## 1. Codex'e verilecek başlangıç talimatı
 
 ```text

@@ -1,0 +1,24 @@
+name: hotmigrator-cdn
+x-edge: &edge
+  image: varnish:stable
+  environment:
+    VARNISH_SIZE: 32M
+  volumes:
+    - ./default.vcl:/etc/varnish/default.vcl:ro
+  depends_on: [origin]
+  restart: unless-stopped
+services:
+  origin:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    volumes:
+      - ${IMAGE_ROOT:-./data}/public:/usr/share/nginx/html:ro
+  edge1: *edge
+  edge2: *edge
+  router:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    depends_on: [edge1, edge2]
+    ports: ["127.0.0.1:8097:80"]
+    volumes:
+      - ./router.conf:/etc/nginx/conf.d/default.conf:ro
