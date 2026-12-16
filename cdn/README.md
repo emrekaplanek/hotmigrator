@@ -32,6 +32,9 @@ docker compose ps
 - **İndirmeyi başlat / Kaldığı yerden devam et** geçerli dosyaları atlar, eksikleri ve hataları işler.
 - **Duraklat** mevcut dosyanın işlenmesini bekler. Pencereyi kapatmak indirmeyi durdurmaz.
 - **Hatalıları yeniden dene** yalnızca hata kaydı olan adreslere gider. HTTP 403 durumunda önce erişim iznini doğrulayın.
+- **İndirme konumuna git** fotoğrafların kaydedildiği `public` klasörünü açar; `IMAGE_ROOT` ayarını da izler.
+
+İndirici aynı anda en fazla 20 fotoğraf işler; istekler arasında sabit bekleme yoktur. Duraklatıldığında yeni istek başlatmaz ve devam eden dosyaların işlenmesini bekler. Erişim reddi veya hız sınırı yanıtında da yeni istekler durur; devam eden işler bitmeden indirme kilidi bırakılmaz.
 
 Terminalde eşdeğer komutlar cdn klasöründe `node sync.mjs` ve `node sync.mjs --retry` olur. Terminalden başlatılan güncel sürüm de aynı sekmeden duraklatılabilir. Aynı depolama alanında ikinci indirmeyi SQLite kilidi engeller. Önceki sürümün kilitsiz işi hâlâ çalışıyorsa bitmesini bekleyin.
 

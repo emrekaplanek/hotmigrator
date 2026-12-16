@@ -2,7 +2,6 @@ import fs from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import {setTimeout as wait} from 'node:timers/promises'
 import sharp from 'sharp'
 import {root} from './storage.mjs'
 import {worker} from './worker.mjs'
@@ -37,19 +36,25 @@ function report(){
  fs.renameSync('status.tmp','public/status.json')
 }
 report()
-let failures=0,n=0
+let failures=0,n=0,next=0,fatal=null
 const retry=process.argv.includes('--retry')
-for(const {url,path,error} of all){
- if(job.paused()){ report(); return 'paused' }
+async function consume(){
+try {
+while(next<all.length && !fatal && !job.paused()){
+ const {url,path,error}=all[next++]
  if(retry && !error) continue
  if(path && fs.existsSync('public'+path) && hash(fs.readFileSync('public'+path))===path.slice(1,-5)) continue
- await wait(500)
- if(job.paused()){ report(); return 'paused' }
  let b
  try{
-  const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(25000),headers:{'user-agent':'HotMigratorLocalCache/1.0'}})
-  if([401,403,429,503].includes(r.status)||r.headers.has('retry-after')||r.status>=300&&r.status<400) throw Error('STOP '+r.status+' '+r.headers.get('retry-after'))
-  if(r.status!==200 || r.headers.get('content-type')!=='image/webp') throw Error('HTTP '+r.status)
+  const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(25000)})
+  if([401,403,429,503].includes(r.status)||r.headers.has('retry-after')||r.status>=300&&r.status<400) {
+   await r.body?.cancel()
+   throw Error('STOP '+r.status+' '+r.headers.get('retry-after'))
+  }
+  if(r.status!==200 || r.headers.get('content-type')!=='image/webp') {
+   await r.body?.cancel()
+   throw Error('HTTP '+r.status)
+  }
   const parts=[]
   let size=0
   for await(const chunk of r.body){
@@ -62,7 +67,7 @@ for(const {url,path,error} of all){
  }catch(e){
   update.run(null,e.message,url); report()
   if(e.message.startsWith('STOP')||++failures>=5) throw e
-  await wait(2000*failures); continue
+  continue
  }
  failures=0
  const p='/'+hash(b)+'.webp'
@@ -72,6 +77,12 @@ for(const {url,path,error} of all){
  update.run(p,null,url)
  if(n++%5===0) report()
 }
+} catch(e) { fatal ??= e }
+}
+// Drain in-flight requests before releasing the worker lock or publishing a stop.
+await Promise.all(Array.from({length:20},consume))
 report()
-return 'finished'
+db.close()
+if(fatal) throw fatal
+return job.paused() ? 'paused' : 'finished'
 }

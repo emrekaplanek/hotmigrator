@@ -11,7 +11,7 @@ namespace HotMigrator;
 public sealed class PhotoPanel : StackPanel
 {
     record Snapshot(int Total, int Ready, int Files, int Failed, DateTimeOffset? Time,
-                    string Phase, string? Id, bool Active);
+                    string Phase, string? Id, bool Active, string? Folder);
 
     readonly TextBlock status = Label("Durum okunuyor…", 18);
     readonly TextBlock counts = Label("", 16);
@@ -21,6 +21,7 @@ public sealed class PhotoPanel : StackPanel
     readonly Button start = new() { Content = "İndirmeyi başlat", IsEnabled = false };
     readonly Button pause = new() { Content = "Duraklat", IsEnabled = false };
     readonly Button retry = new() { Content = "Hatalıları yeniden dene", IsEnabled = false };
+    readonly Button openFolder = new() { Content = "İndirme konumuna git", IsEnabled = false };
     readonly CheckBox permission = new() { Content = "Kaynak iznini ve bekleme süresini kontrol ettim." };
     readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(3) };
     Snapshot? current;
@@ -40,13 +41,14 @@ public sealed class PhotoPanel : StackPanel
         Children.Add(counts);
         Children.Add(updated);
         Children.Add(permission);
-        Children.Add(new WrapPanel { Children = { start, pause, retry } });
-        foreach (var button in new[] {start,pause,retry}) button.Margin = new Thickness(0,0,12,6);
+        Children.Add(new WrapPanel { Children = { start, pause, retry, openFolder } });
+        foreach (var button in new[] {start,pause,retry,openFolder}) button.Margin = new Thickness(0,0,12,6);
         Children.Add(notice);
-        Children.Add(Label("İndirme yalnızca düğmeye bastığınızda başlar. Pencereyi kapatsanız da sürer. Duraklatma, mevcut dosya işlendikten sonra uygulanır.",14));
+        Children.Add(Label("Aynı anda 20 fotoğraf indirilir. Pencereyi kapatsanız da sürer. Duraklatma, devam eden dosyalar işlendikten sonra uygulanır.",14));
         start.Click += async (_,_) => await Refresh("start");
         retry.Click += async (_,_) => await Refresh("retry");
         pause.Click += async (_,_) => await Refresh("pause");
+        openFolder.Click += (_,_) => OpenFolder();
         permission.IsCheckedChanged += (_,_) => Buttons();
         timer.Tick += async (_,_) => await Refresh();
         AttachedToVisualTree += async (_,_) => { timer.Start(); await Refresh(); };
@@ -55,11 +57,28 @@ public sealed class PhotoPanel : StackPanel
 
     public void Stop() => timer.Stop();
 
+    void OpenFolder()
+    {
+        if (current?.Folder is not { Length: > 0 } folder) return;
+        try
+        {
+            Directory.CreateDirectory(folder);
+            var info = new ProcessStartInfo {
+                FileName = OperatingSystem.IsMacOS() ? "open" : OperatingSystem.IsWindows() ? "explorer.exe" : "xdg-open",
+                UseShellExecute = false
+            };
+            info.ArgumentList.Add(folder);
+            using var process = Process.Start(info);
+        }
+        catch { notice.Text = $"Klasör açılamadı: {folder}"; }
+    }
+
     void Buttons()
     {
         start.IsEnabled = !busy && current is { Active:false } && permission.IsChecked == true;
         retry.IsEnabled = start.IsEnabled && current!.Failed > 0;
         pause.IsEnabled = !busy && current is { Active:true, Phase:"running", Id:not null };
+        openFolder.IsEnabled = current?.Folder is { Length: > 0 };
     }
 
     static Process Run(bool read, params string[] args)

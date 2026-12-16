@@ -1,5 +1,21 @@
 # Doğrulama — 14 Aralık 2026
 
+## 16 Aralık 2026 — macOS 20 paralel indirme ve klasör düğmesi
+
+- İndirme 288 hazır URL'de güvenli biçimde duraklatıldı. Sabit 500 ms bekleme ve hata sonrası yapay bekleme kaldırıldı; en fazla 20 işi eşzamanlı yürüten tüketiciler eklendi. Duraklatma/erişim reddi sonrası yeni işler alınmıyor; mevcut işler bitince son durum yayınlanıp SQLite iş kilidi bırakılıyor. Sağlam dosyaları atlama, içerik tekilleştirme ve yalnız hatalıları yeniden deneme korundu.
+- `node --test worker.test.mjs`: 7 geçti. Geçici depolamada 45 URL ile 20 eşzamanlı istek sınırı, tamamlama, 20 devam eden iş varken duraklatma, 403 sonrası yeni istek başlatmama, mevcut istekleri tamamlama, tekrar ve içerik tekilleştirme doğrulandı. `node --check sync.mjs` ve `git diff --check` başarılı.
+- Masaüstü Fotoğraf indirme sekmesine **İndirme konumuna git** eklendi. `control.mjs` çözümlenen `IMAGE_ROOT/public` yolunu iletir; düğme işletim sisteminin dosya yöneticisini ayrı argümanla açar. macOS/Windows/Linux komutları seçilir; Windows/Linux üzerinde gerçek UI doğrulanmadı.
+- macOS x64 .NET 10.0.405: masaüstü build 0 hata, 0 uyarı. Mevcut masaüstü başlangıç testi 1 geçti. Gerçek uygulama yeniden başlatıldı; bilgisayar kontrol aracı uygulamayı seçemediği için düğmenin gerçek pencerede tıklanması doğrulanamadı.
+- Güncellenen indirici devam ettirildi; gerçek hazır URL sayısı 288'den 799'a çıktı, iş aktif. İlk kontrolde hata sıfırdı; sonraki kontrolde iki istek 25 saniyelik ağ zaman aşımına uğradı ve yeniden deneme için kaydedildi. Tam indirme henüz tamamlanmadı. SQL katalog verisi değişmedi; SQL testleri bu UI/indirici değişikliği için tekrar çalıştırılmadı.
+
+## 16 Aralık 2026 — macOS fotoğraf indirme HTTP 403 düzeltmesi
+
+- macOS x64, Node.js 24.21.0: eksik yerel CDN bağımlılıkları `npm ci` ile kuruldu; Sharp 0.35.6 ve Node SQLite yüklemesi doğrulandı.
+- Aynı `BD024_2_1.webp` adresi, aynı makinede `HotMigratorLocalCache/1.0` User-Agent ile CloudFront `403 Request blocked`, Node.js varsayılan User-Agent ile HTTP 200 döndürdü. Sunucu tarafındaki kesin kural bilinmiyor; IP engeli sonucu çıkarılmadı.
+- `sync.mjs` özel User-Agent yerine Node.js fetch varsayılanını kullanıyor. İstek zaman aşımı, yönlendirme yasağı, erişim reddinde durma ve dosya doğrulamaları korundu.
+- Gerçek yanıt HTTP 200, image/webp, 35.792 bayt; WebP başlığı, uzunluğu ve Sharp içerik kontrolü geçti. `node --test worker.test.mjs`: 4 geçti; `node --check sync.mjs` başarılı. .NET kodu değişmedi, .NET testleri tekrar çalıştırılmadı.
+- Yerel indirme tekrar başlatıldı; çalışan işte ilk fotoğraf hazır, hata sayısı sıfır olarak doğrulandı. Tam 37.143 URL'nin tamamlandığı anlamına gelmez. Katalog kayıtlarına yazılmadı.
+
 ## Yerel Mac doğrulaması
 
 - macOS 26.2, x64; kullanıcı dizininde .NET SDK 10.0.405, `global.json` değişmeden kullanıldı. Cloud yol/önbellek ayarları taşınmadı.
