@@ -5,6 +5,15 @@ import {createHash} from 'node:crypto'
 import {setTimeout as wait} from 'node:timers/promises'
 import sharp from 'sharp'
 import {root} from './storage.mjs'
+import {worker} from './worker.mjs'
+const job=worker(root)
+try {
+  job.finish(await run())
+} catch(e) {
+  job.finish(e.message.startsWith('STOP ')?'HTTP '+e.message.split(' ')[1]:'error')
+  throw e
+}
+async function run(){
 fs.mkdirSync(root+'/public',{recursive:true})
 process.chdir(root)
 const db=new DatabaseSync('photos.sqlite')
@@ -29,9 +38,13 @@ function report(){
 }
 report()
 let failures=0,n=0
-for(const {url,path} of all){
+const retry=process.argv.includes('--retry')
+for(const {url,path,error} of all){
+ if(job.paused()){ report(); return 'paused' }
+ if(retry && !error) continue
  if(path && fs.existsSync('public'+path) && hash(fs.readFileSync('public'+path))===path.slice(1,-5)) continue
  await wait(500)
+ if(job.paused()){ report(); return 'paused' }
  let b
  try{
   const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(25000),headers:{'user-agent':'HotMigratorLocalCache/1.0'}})
@@ -57,6 +70,8 @@ for(const {url,path} of all){
   fs.writeFileSync('photo.tmp',b);fs.renameSync('photo.tmp','public'+p)
  }
  update.run(p,null,url)
- if(n++%10===0) report()
+ if(n++%5===0) report()
 }
 report()
+return 'finished'
+}

@@ -23,14 +23,23 @@ cd cdn
 npm ci
 docker compose up -d
 docker compose ps
-node sync.mjs
 ```
+
+### Masaüstünden yönetim
+
+[Uygulamayı açın](../docs/LOCAL-SETUP.md) ve **Fotoğraf indirme** sekmesine geçin. Sekme üç saniyede bir yerel durumu okur. Kataloğu incelemek veya kaydetmek indirme başlatmaz. Kaynak iznini ve bekleme süresini kontrol ettikten sonra kutuyu işaretleyin.
+
+- **İndirmeyi başlat / Kaldığı yerden devam et** geçerli dosyaları atlar, eksikleri ve hataları işler.
+- **Duraklat** mevcut dosyanın işlenmesini bekler. Pencereyi kapatmak indirmeyi durdurmaz.
+- **Hatalıları yeniden dene** yalnızca hata kaydı olan adreslere gider. HTTP 403 durumunda önce erişim iznini doğrulayın.
+
+Terminalde eşdeğer komutlar cdn klasöründe `node sync.mjs` ve `node sync.mjs --retry` olur. Terminalden başlatılan güncel sürüm de aynı sekmeden duraklatılabilir. Aynı depolama alanında ikinci indirmeyi SQLite kilidi engeller. Önceki sürümün kilitsiz işi hâlâ çalışıyorsa bitmesini bekleyin.
 
 Yalnızca indirme izniniz olan katalogda çalıştırın. Görsellerin yeniden kullanım hakları doğrulanmadı. Tek bir indirme işlemi çalıştırın. Kesintiden sonra aynı komut sağlam dosyaları atlar ve eksikleri yeniden dener. Erişim reddi, yönlendirme veya hız sınırında durur. Yeniden denemeden önce sağlayıcının koşullarını ve bekleme süresini kontrol edin. Docker yeniden başlayınca indirici kendiliğinden başlamaz.
 
 ## 3. Kontrol ve eşleme
 
-[Durum](http://127.0.0.1:8097/status.json) ilk senkronizasyondan sonra açılır. Her 10 başarıda yaklaşık bir kez güncellenir. `ready` doğrulanan URL, `files` benzersiz içerik, `failed` hata sayısıdır. Tam kapsam için ready ve total eşit, failed sıfır olmalıdır.
+[Durum](http://127.0.0.1:8097/status.json) ilk senkronizasyondan sonra açılır. Her 5 başarıda yaklaşık bir kez güncellenir. `ready` doğrulanan URL, `files` benzersiz içerik, `failed` hata sayısıdır. Tam kapsam için ready ve total eşit, failed sıfır olmalıdır.
 
 İkinci terminalde cdn klasöründe çalıştırın.
 

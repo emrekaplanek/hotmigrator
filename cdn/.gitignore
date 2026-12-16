@@ -5,3 +5,5 @@ data/
 *.jsonl
 *.log
 *.tmp
+worker.json
+pause-*

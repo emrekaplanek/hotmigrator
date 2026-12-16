@@ -66,3 +66,9 @@ Cloud makinesinde SDK /workspace/.dotnet altına kuruldu. DOTNET_CLI_HOME=/works
 
 Ayrı cdn Compose projesinde 127.0.0.1:8097 üzerinden altı farklı WebP için ardışık GET istekleri 200 MISS ve 200 HIT verdi. node verify.mjs ilk 51 dosyanın SHA-256 değerini HTTP üzerinden doğruladı (23 ve 28). 37.143 URL'nin indirilmesi test sırasında devam ediyordu. 8.587 kaydın 60 tanesinde URL yok. .NET kodu değişmedi, .NET testleri çalıştırılmadı.
 Temiz klasörde npm ci, Sharp yükleme, Node sözdizimi ve Compose yapılandırması doğrulandı. Mevcut sunucuda 333 hazır URL için 312 benzersiz dosya HTTP doğrulamasından geçti. Yeni makinede tam geri yükleme denenmedi.
+
+### 16 Aralık 2026 — Windows masaüstü fotoğraf sekmesi
+
+.NET 10.0.405 ile masaüstü ve CLI derlendi. Eski Debug penceresinin dosya kilidi giderildikten sonra scripts/test-postgres.py ile ayrı hotmigrator_test üzerinde 19 test geçti, atlanan yok. Node 24 ile cdn içinde node --test worker.test.mjs çalıştırıldı. Dört test geçti. Kilit, kesinti, duraklatma, eski durum, HTTP 403, seçici tekrar, devam ve içerik tekilleştirme geçici dizinlerde sınandı.
+
+Gerçek Avalonia penceresinde Fotoğraf indirme sekmesi açıldı. Yerel sayaçlar, HTTP 403 ve onay öncesi pasif kontroller doğrulandı. Gerçek sağlayıcıya indirme başlatılmadı.

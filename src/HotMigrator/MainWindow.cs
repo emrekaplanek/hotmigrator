@@ -26,7 +26,12 @@ public sealed class MainWindow : Window {
   Grid.SetRow(search,2); grid.Children.Add(search);
   var body = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), Margin = new Thickness(0,12) };
   body.Children.Add(list); Grid.SetColumn(details,1); body.Children.Add(details);
-  Grid.SetRow(body,3); grid.Children.Add(body); Grid.SetRow(status,4); grid.Children.Add(status); Content = grid;
+  Grid.SetRow(body,3); grid.Children.Add(body); Grid.SetRow(status,4); grid.Children.Add(status); var photos = new PhotoPanel();
+  Content = new TabControl { Items = {
+   new TabItem { Header = "Katalog", Content = grid },
+   new TabItem { Header = "Fotoğraf indirme", Content = photos }
+  }};
+  Closed += (_,_) => photos.Stop();
   load.Click += async (_,_) => await Run(async ct => {
    using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
    rows = await new SnapshotClient(http).LoadAsync(new Progress<string>(s => status.Text = s),ct);
