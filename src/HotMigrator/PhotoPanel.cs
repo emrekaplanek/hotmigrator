@@ -10,8 +10,6 @@ namespace HotMigrator;
 
 public sealed class PhotoPanel : StackPanel
 {
-    record Snapshot(int Total, int Ready, int Files, int Failed, DateTimeOffset? Time,
-                    string Phase, string? Id, bool Active, string? Folder);
 
     readonly TextBlock status = Label("Durum okunuyor…", 18);
     readonly TextBlock counts = Label("", 16);
@@ -22,9 +20,8 @@ public sealed class PhotoPanel : StackPanel
     readonly Button pause = new() { Content = "Duraklat", IsEnabled = false };
     readonly Button retry = new() { Content = "Hatalıları yeniden dene", IsEnabled = false };
     readonly Button openFolder = new() { Content = "İndirme konumuna git", IsEnabled = false };
-    readonly CheckBox permission = new() { Content = "Kaynak iznini ve bekleme süresini kontrol ettim." };
     readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(3) };
-    Snapshot? current;
+    PhotoDownloadStatus? current;
     bool busy;
 
     static TextBlock Label(string text, int size) =>
@@ -32,7 +29,7 @@ public sealed class PhotoPanel : StackPanel
 
     public PhotoPanel()
     {
-        Margin = new Thickness(28);
+        Margin = new Thickness(0);
         Spacing = 16;
         Children.Add(Label("Araç fotoğrafları", 27));
         Children.Add(Label("Yerel SQL kataloğundaki fotoğrafları indirir. Katalog kayıtları değişmez.", 15));
@@ -40,7 +37,6 @@ public sealed class PhotoPanel : StackPanel
         Children.Add(progress);
         Children.Add(counts);
         Children.Add(updated);
-        Children.Add(permission);
         Children.Add(new WrapPanel { Children = { start, pause, retry, openFolder } });
         foreach (var button in new[] {start,pause,retry,openFolder}) button.Margin = new Thickness(0,0,12,6);
         Children.Add(notice);
@@ -49,7 +45,6 @@ public sealed class PhotoPanel : StackPanel
         retry.Click += async (_,_) => await Refresh("retry");
         pause.Click += async (_,_) => await Refresh("pause");
         openFolder.Click += (_,_) => OpenFolder();
-        permission.IsCheckedChanged += (_,_) => Buttons();
         timer.Tick += async (_,_) => await Refresh();
         AttachedToVisualTree += async (_,_) => { timer.Start(); await Refresh(); };
         DetachedFromVisualTree += (_,_) => Stop();
@@ -75,8 +70,12 @@ public sealed class PhotoPanel : StackPanel
 
     void Buttons()
     {
-        start.IsEnabled = !busy && current is { Active:false } && permission.IsChecked == true;
+        var complete = current is { Total: > 0 } && current.Ready == current.Total;
+        start.IsVisible = current is { Active:false } && !complete;
+        start.IsEnabled = !busy && current is { Active:false };
         retry.IsEnabled = start.IsEnabled && current!.Failed > 0;
+        retry.IsVisible = current is { Failed: > 0, Active:false };
+        pause.IsVisible = current is { Active:true };
         pause.IsEnabled = !busy && current is { Active:true, Phase:"running", Id:not null };
         openFolder.IsEnabled = current?.Folder is { Length: > 0 };
     }
@@ -103,7 +102,6 @@ public sealed class PhotoPanel : StackPanel
         {
             if (action is "start" or "retry")
             {
-                permission.IsChecked = false;
                 using var child = action == "retry" ? Run(false,"sync.mjs","--retry") : Run(false,"sync.mjs");
                 await Task.Delay(600);
                 if (child.HasExited && child.ExitCode != 0)
@@ -113,10 +111,10 @@ public sealed class PhotoPanel : StackPanel
             var output = await control.StandardOutput.ReadToEndAsync();
             await control.WaitForExitAsync();
             if (control.ExitCode != 0) throw new InvalidOperationException();
-            var s = JsonSerializer.Deserialize<Snapshot>(output, JsonSerializerOptions.Web)
+            var s = JsonSerializer.Deserialize<PhotoDownloadStatus>(output, JsonSerializerOptions.Web)
                     ?? throw new InvalidOperationException();
             current = s;
-            var remaining = Math.Max(0,s.Total-s.Ready-s.Failed);
+            var remaining = Math.Max(0,s.Total-s.Ready);
             status.Text = s.Phase switch {
                 "running" => "İndirme ve dosya kontrolü sürüyor",
                 "pausing" => "Duraklatılıyor…",
@@ -131,10 +129,9 @@ public sealed class PhotoPanel : StackPanel
             };
             progress.Maximum = Math.Max(1,s.Total);
             progress.Value = s.Ready;
-            counts.Text = $"Hazır  {s.Ready:N0} / {s.Total:N0}    •    Başarısız  {s.Failed:N0}    •    Kalan  {remaining:N0}    •    Benzersiz dosya  {s.Files:N0}";
-            updated.Text = s.Time is {} t ? $"Son ilerleme  {t.LocalDateTime:G}   ·   Kalan sayısına hatalar dahil değildir." : "İlk çalıştırmada adresler katalogdan okunur.";
+            counts.Text = $"Hazır  {s.Ready:N0} / {s.Total:N0}    •    Eksik  {remaining:N0}    •    Hatalı  {s.Failed:N0}";
+            updated.Text = s.Time is {} t ? $"Son güncelleme  {t.LocalDateTime:G}" : "İlk çalıştırmada fotoğraf adresleri katalogdan okunur.";
             start.Content = s.Total == 0 ? "İndirmeyi başlat" : "Kaldığı yerden devam et";
-            permission.IsVisible = !s.Active;
             notice.Text = s.Phase.StartsWith("HTTP") ? "Erişim izni doğrulanmadan yeniden denemeyin." : "";
         }
         catch

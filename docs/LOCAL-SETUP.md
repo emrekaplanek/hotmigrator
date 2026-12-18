@@ -1,5 +1,7 @@
 # Yeni bilgisayarda kurulum ve Codex ile devam etme
 
+**2010–2027 yeni kurulum akışı:** [Fandom ve taşınabilir kurulum](FANDOM.md) rehberini izleyin. Gereksinimler kurulu ve Docker çalışırken `python3 scripts/setup-catalog.py` katalog + CDN + fotoğraf akışını yürütür. Masaüstü için `python3 scripts/run-local.py` ve dört adımlı kurulum sihirbazı kullanılabilir. Aşağıdaki sabit 2015–2027 snapshot komutları önceki akışla uyumluluk için korunmuştur. Mevcut HotCollect verisini taşırken tam yedeği ilk importtan önce geri yükleme zorunluluğu değişmez.
+
 Bu rehber evde sıfırdan kurulum ve iki bilgisayarda sırayla geliştirme içindir. İlk uygulama commit'i `48e644d`, ana dal `main`, repo `https://github.com/emrekaplanek/hotmigrator`.
 
 **Grafik oturumu olmayan sunucu:** [SERVER.md](SERVER.md) dosyasındaki bağımsız CLI ve Docker akışını kullan. Veritabanı yedeği geri yükleme adımları aynıdır; masaüstü pencere kontrolü sunucuda gerekli değildir ve yapılmış gibi raporlanmamalıdır.
@@ -118,7 +120,7 @@ python3 scripts/test-postgres.py
 
 Test scripti yerel Compose servisi içinde ayrı **`hotmigrator_test`** veritabanını gerekirse oluşturur. Bağlantıyı parola göstermeden yalnız test sürecine `HOTMIGRATOR_TEST_DB` olarak verir. Uygulamanın `hotmigrator` veritabanını hedeflemez. Test veritabanı/satırları sonrasında korunur; paylaşılan/üretim veritabanı olarak kullanma. Aynı test veritabanında eşzamanlı test turları başlatma.
 
-Mevcut test paketi 19 test içerir. SQL entegrasyonu gerçek 8587 kayıtlık snapshot'ı iki kez yazar; satır sayısı, kalıcı ID'ler, jant varyantları, null numara, fotoğraf URL dizileri ve 1/43 ölçekleri kontrol edilir. Ayrıca SQL transaction'ında hata/iptal sonrası rollback ve CLI davranışları test edilir. Testte 19 geçti / 0 atlanan sonucu beklenir; hata veya atlama varsa nedenini açıkça raporla. Yeni makinenin sonucu önceki doğrulamadan bağımsızdır.
+Mevcut test envanteri 30 test içerir; gerçek sonuçları docs/VALIDATION.md üzerinden kontrol edin. SQL entegrasyonu gerçek 8587 kayıtlık snapshot'ı iki kez yazar; satır sayısı, kalıcı ID'ler, jant varyantları, null numara, fotoğraf URL dizileri ve 1/43 ölçekleri kontrol edilir. Ayrıca SQL transaction'ında hata/iptal sonrası rollback ve CLI davranışları test edilir. Testte 30 geçti / 0 atlanan sonucu beklenir; hata veya atlama varsa nedenini açıkça raporla. Yeni makinenin sonucu önceki doğrulamadan bağımsızdır.
 
 Yalnız SQL olmadan test için, `HOTMIGRATOR_TEST_DB` tanımlı olmayan bir süreçte:
 
@@ -126,7 +128,7 @@ Yalnız SQL olmadan test için, `HOTMIGRATOR_TEST_DB` tanımlı olmayan bir sür
 dotnet test tests/HotMigrator.Tests
 ```
 
-Bu durumda 16 test geçer, 3 SQL testi atlanır; SQL doğrulaması yapılmış sayılmaz. Headless pencere testi de gerçek GUI kontrolü yerine geçmez.
+Bu durumda 26 test geçer, 4 SQL testi atlanır; SQL doğrulaması yapılmış sayılmaz. Headless pencere testi de gerçek GUI kontrolü yerine geçmez.
 
 Birden fazla SDK çalıştırıcısı varsa Python scriptlerine `DOTNET_CMD` ortam değişkeniyle uygun `dotnet` dosyasını seçebilirsin. Örneğin macOS/Linux'ta:
 
@@ -140,15 +142,14 @@ DOTNET_CMD="$HOME/.dotnet/dotnet" python3 scripts/test-postgres.py
 python3 scripts/run-local.py
 ```
 
-Script repo konumunu otomatik bulur, `HOTMIGRATOR_DB` bağlantısını Compose parolasından üretir ve `dotnet run --project src/HotMigrator` çalıştırır. `.env` masaüstü uygulaması tarafından kendiliğinden okunmaz; script bu aktarımı sağlar. Başlangıç çıktısında sır içermeyen SQL hedefi gösterilir: **localhost:54329 / hotmigrator**.
+Uygulama tek başlangıç ekranıyla açılır. Sihirbaz **Başlangıç → Kaynakları okuma → Kataloğu hazırlama → Fotoğraflar** adımlarını gösterir. Sağ sütunda her zaman veri/fotoğraf sağlayıcıları, gerçek indirme klasörü ve şifresiz veritabanı hedefi görünür.
 
-1. Başlangıçta SQL kaydetme düğmesi devre dışı olmalı.
-2. “Snapshot'ı incele” ile 39 dosya ve 8587 satırı doğrula. Bu adım SQL'e yazmaz.
-3. `CFH97` araması iki ayrı varyantı göstermeli. Kayıt seçilince onaylı katalog alanları açılmalı; arama değişince eski ayrıntı temizlenmeli.
-4. `HYX26_1` ayrıntısında `mainline_index: null`, `series_index: "2/10"` korunmalı.
-5. Hazır yedek geri yüklendiyse katalog SQL'de zaten hazırdır; tekrar kaydetmek zorunlu değildir. Uygulama SQL'deki kayıtları başlangıçta listelemez, listeyi JSON incelemesinden doldurur. Yeniden kaydetmek mevcut kaynak eşlemesinin ID'lerini korur. Yedek olmadan yeni bağımsız katalog oluşturmak ancak bu ayrım açıkça kabul edilmişse yapılmalıdır.
+1. Yeni makinede **Başla · kaynakları oku** ile önizleme yapın; SQL'e henüz yazılmaz.
+2. **Kayıtları incele** alanı isteğe bağlı arama ve ayrıntıları açar. Ayrı önbellek veya onay kutusu yoktur.
+3. **Veri ve fotoğrafları hazırla** yalnız eksikleri ekler, sonra fotoğraf servislerini hazırlayıp indirmeyi başlatır. Fotoğraf hazırlığı hata verirse **Fotoğrafları hazırla** ile yalnız o adım tekrarlanır.
+4. Kurulum zaten varsa **Fotoğraf durumunu görüntüle** kaynakları okumadan ve SQL'e yazmadan son adıma gider. Tamamlanan indirmede gereksiz devam/tekrar düğmeleri gizlenir.
 
-2027 kısmi; 8587 satır benzersiz araç modeli sayısı değildir. Kaynak commit'ini, veri kararlarını veya kapsamı kendiliğinden değiştirme.
+Hazır veritabanı yedeği gerekiyorsa ilk kurulumdan önce geri yükleyin. Mevcut kayıtlar/ID'ler değiştirilmez. 2027 kısmi; kapsam [FANDOM.md](FANDOM.md) içindedir.
 
 Durdurma:
 

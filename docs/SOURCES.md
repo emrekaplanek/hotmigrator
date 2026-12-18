@@ -1,5 +1,7 @@
 # Sabit veri kaynakları
 
+2010–2014 için kullanıcı onaylı ek kaynak **Hot Wheels Wiki / Fandom MediaWiki API**'dir. Mainline, Premium ve Silver uyumluluk grubunun açık seri listesi, revizyon takibi, kapsam sınırları ve fotoğraf kuralları [FANDOM.md](FANDOM.md) içindedir. Aşağıdaki sabit diecastDb kaynağı 2015–2027 için aynen korunur; Fandom bu yılları güncellemez.
+
 Kaynak: [danyjoy/diecastDb](https://github.com/danyjoy/diecastDb), Find My Hot Wheels kaynaklı gayriresmî statik JSON. Canlı API değildir.
 Commit: `3528f69990f948099944a7bccf1050f7afce99fc`.
 [Dizin](https://raw.githubusercontent.com/danyjoy/diecastDb/3528f69990f948099944a7bccf1050f7afce99fc/data/index.json). 2015–2027 dahil; 2027 kısmi.

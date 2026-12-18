@@ -2,9 +2,12 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Npgsql;
 namespace HotMigrator;
-public sealed record SourceRecord(string Path, JsonObject Raw, JsonObject? FileMetadata = null) {
+public sealed record SourceRecord(string Path, JsonObject Raw, JsonObject? FileMetadata = null,
+ string Repository = "danyjoy/diecastDb", string? Revision = null, string? SourceUrl = null) {
  public string Id => Raw["id"]!.GetValue<string>();
  public string Title => Raw["title"]!.GetValue<string>();
+ public string Commit => Revision ?? SnapshotClient.Commit;
+ public string Url => SourceUrl ?? SnapshotClient.BaseUrl + Path;
 }
 public static class CatalogFields {
  public static readonly string[] Selected = ["title", "sku", "release_year", "series_name", "assortment", "segment", "rarity", "mainline_index", "series_index", "scale", "country_of_origin", "body_color", "base_material", "base_color", "wheel_types", "oem", "interior_colors", "casting_number", "images"];
@@ -43,7 +46,7 @@ public sealed class SnapshotClient(HttpClient http) {
  }
 }
 public sealed class CatalogStore(string connectionString) {
- public async Task<int> SaveAsync(IReadOnlyList<SourceRecord> rows, CancellationToken ct = default) {
+ public async Task<int> SaveAsync(IReadOnlyList<SourceRecord> rows, CancellationToken ct = default, bool insertOnly = false) {
   await using var connection = new NpgsqlConnection(connectionString);
   await connection.OpenAsync(ct);
   await using var tx = await connection.BeginTransactionAsync(ct);
@@ -62,28 +65,35 @@ public sealed class CatalogStore(string connectionString) {
   );
   """;
   await using (var schema = new NpgsqlCommand(ddl, connection, tx)) await schema.ExecuteNonQueryAsync(ct);
+  var written = 0;
   foreach (var row in rows) {
+   if (row.Repository != "danyjoy/diecastDb" && row.Repository != FandomClient.Repository)
+    throw new InvalidDataException("Bilinmeyen katalog kaynağı.");
+   if (row.Repository == FandomClient.Repository) FandomClient.Validate(row);
    var tracking = new JsonObject { ["file_metadata"] = row.FileMetadata?.DeepClone() };
    foreach (var key in new[] { "id", "sku_variation", "created_at", "updated_at" })
     if (row.Raw.ContainsKey(key)) tracking[key] = row.Raw[key]?.DeepClone();
-   const string sql = """
+   var sql = """
    INSERT INTO catalog_variants(variant_id,source_repository,source_path,source_id,source_commit,source_url,catalog,source_tracking)
-   VALUES(@variant,'danyjoy/diecastDb',@path,@id,@commit,@url,@catalog::jsonb,@tracking::jsonb)
-   ON CONFLICT(source_repository,source_path,source_id) DO UPDATE SET
+   VALUES(@variant,@repository,@path,@id,@commit,@url,@catalog::jsonb,@tracking::jsonb)
+   ON CONFLICT(source_repository,source_path,source_id)
+   """ + (insertOnly || row.Repository == FandomClient.Repository ? " DO NOTHING;" : """
+   DO UPDATE SET
     source_commit=excluded.source_commit,source_url=excluded.source_url,catalog=excluded.catalog,
     source_tracking=excluded.source_tracking, imported_at=now();
-   """;
+   """);
    await using var command = new NpgsqlCommand(sql, connection, tx);
    command.Parameters.AddWithValue("variant", Guid.NewGuid());
    command.Parameters.AddWithValue("path", row.Path);
+   command.Parameters.AddWithValue("repository", row.Repository);
    command.Parameters.AddWithValue("id", row.Id);
-   command.Parameters.AddWithValue("commit", SnapshotClient.Commit);
-   command.Parameters.AddWithValue("url", SnapshotClient.BaseUrl + row.Path);
+   command.Parameters.AddWithValue("commit", row.Commit);
+   command.Parameters.AddWithValue("url", row.Url);
    command.Parameters.AddWithValue("catalog", CatalogFields.Project(row.Raw).ToJsonString());
    command.Parameters.AddWithValue("tracking", tracking.ToJsonString());
-   await command.ExecuteNonQueryAsync(ct);
+   written += await command.ExecuteNonQueryAsync(ct);
   }
   await tx.CommitAsync(ct);
-  return rows.Count;
+  return written;
  }
 }

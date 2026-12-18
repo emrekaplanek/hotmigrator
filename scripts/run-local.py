@@ -4,9 +4,12 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 
 root = Path(__file__).resolve().parent.parent
 os.chdir(root)
+subprocess.run([sys.executable, "scripts/init-local.py"], check=True)
+subprocess.run(["docker", "compose", "up", "-d", "--wait", "db"], check=True)
 # Let Compose interpret .env quoting and interpolation; never print its config.
 config = json.loads(subprocess.check_output(
     ["docker", "compose", "config", "--format", "json"], text=True))

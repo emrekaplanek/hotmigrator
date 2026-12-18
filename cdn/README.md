@@ -1,5 +1,7 @@
 # HotCollect için yerel görsel servisi
 
+2010–2027 tek hazırlık akışı: repo kökünden `python3 scripts/setup-catalog.py` veya masaüstünde kurulum sihirbazı. Fandom JPEG/PNG/WebP fotoğrafları da aynı `public/*.webp` ve `photos.sqlite` eşlemesini kullanır. Ayrıntılar: [Fandom ve taşınabilir kurulum](../docs/FANDOM.md).
+
 Docker Compose v2, Linux konteynerleri, Python 3 ve Node.js 24 kullanın. Kurulum için .NET gerekmez. Komutları `hotmigrator` adlı depo klasöründen başlatın. Windows'ta gerekirse `python3` yerine `py -3` kullanın.
 
 ## 1. PostgreSQL 17
@@ -27,7 +29,7 @@ docker compose ps
 
 ### Masaüstünden yönetim
 
-[Uygulamayı açın](../docs/LOCAL-SETUP.md) ve **Fotoğraf indirme** sekmesine geçin. Sekme üç saniyede bir yerel durumu okur. Kataloğu incelemek veya kaydetmek indirme başlatmaz. Kaynak iznini ve bekleme süresini kontrol ettikten sonra kutuyu işaretleyin.
+[Uygulamayı açın](../docs/LOCAL-SETUP.md). Yeni kurulumda **Başla · kaynakları oku**, ardından **Veri ve fotoğrafları hazırla** ile ilerleyin. Mevcut kurulumda **Fotoğraf durumunu görüntüle** doğrudan Fotoğraflar adımını açar. Durum üç saniyede bir yenilenir. Ayrı izin/onay kutusu yoktur; veri önizlemesi indirme başlatmaz.
 
 - **İndirmeyi başlat / Kaldığı yerden devam et** geçerli dosyaları atlar, eksikleri ve hataları işler.
 - **Duraklat** mevcut dosyanın işlenmesini bekler. Pencereyi kapatmak indirmeyi durdurmaz.
@@ -36,7 +38,7 @@ docker compose ps
 
 İndirici aynı anda en fazla 20 fotoğraf işler; istekler arasında sabit bekleme yoktur. Duraklatıldığında yeni istek başlatmaz ve devam eden dosyaların işlenmesini bekler. Erişim reddi veya hız sınırı yanıtında da yeni istekler durur; devam eden işler bitmeden indirme kilidi bırakılmaz.
 
-Terminalde eşdeğer komutlar cdn klasöründe `node sync.mjs` ve `node sync.mjs --retry` olur. Terminalden başlatılan güncel sürüm de aynı sekmeden duraklatılabilir. Aynı depolama alanında ikinci indirmeyi SQLite kilidi engeller. Önceki sürümün kilitsiz işi hâlâ çalışıyorsa bitmesini bekleyin.
+Terminalde eşdeğer komutlar cdn klasöründe `node sync.mjs` ve `node sync.mjs --retry` olur. Terminalden başlatılan güncel sürüm de Fotoğraflar adımından duraklatılabilir. Aynı depolama alanında ikinci indirmeyi SQLite kilidi engeller. Önceki sürümün kilitsiz işi hâlâ çalışıyorsa bitmesini bekleyin.
 
 Yalnızca indirme izniniz olan katalogda çalıştırın. Görsellerin yeniden kullanım hakları doğrulanmadı. Tek bir indirme işlemi çalıştırın. Kesintiden sonra aynı komut sağlam dosyaları atlar ve eksikleri yeniden dener. Erişim reddi, yönlendirme veya hız sınırında durur. Yeniden denemeden önce sağlayıcının koşullarını ve bekleme süresini kontrol edin. Docker yeniden başlayınca indirici kendiliğinden başlamaz.
 

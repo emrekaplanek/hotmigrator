@@ -8,6 +8,7 @@ import subprocess
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--docker", action="store_true", help="Run the Linux CLI container")
+parser.add_argument("--all-years", action="store_true", help="2010–2027: Fandom + fixed diecastDb snapshot; insert missing records only")
 parser.add_argument("command", choices=["inspect", "import"])
 parser.add_argument("--yes", action="store_true", help="Required for SQL import")
 args = parser.parse_args()
@@ -19,6 +20,8 @@ if args.command == "inspect" and args.yes:
 os.chdir(Path(__file__).resolve().parent.parent)
 env = os.environ.copy()
 command = [args.command] + (["--yes"] if args.yes else [])
+if args.all_years:
+    command.insert(0, "catalog")
 if args.command == "import":
     config = json.loads(subprocess.check_output(
         ["docker", "compose", "config", "--format", "json"], text=True))

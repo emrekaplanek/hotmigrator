@@ -37,11 +37,13 @@ python3 scripts/run-local.py
 
 Grafiksiz sunucuda `docker compose build cli` ardından `python3 scripts/run-cli.py --docker inspect` kullan. SQL yazımı açıkça `import --yes` ister ve yerel Compose kataloğunu hedefler. `inspect` SQL'e yazmaz. Doğrudan CLI bağlantıyı `HOTMIGRATOR_DB` üzerinden okur; Ctrl+C/SIGTERM iptal kodu 130'dur. CLI Docker build context'ine `.env`/yedekleri alma.
 
-Masaüstü uygulamasının SQL hedefi `localhost:54329 / hotmigrator` olur; parola yalnız uygulama sürecine `HOTMIGRATOR_DB` üzerinden aktarılır. Önce “Snapshot'ı incele” ve arama/ayrıntı akışını kontrol et. Kataloğa yazmadan önce kullanılacak veritabanını açıkça belirt. Headless testi gerçek grafik oturumu doğrulaması sayma.
+Masaüstü uygulamasının SQL hedefi `localhost:54329 / hotmigrator` olur; parola yalnız uygulama sürecine `HOTMIGRATOR_DB` üzerinden aktarılır. Masaüstü tek kurulum sihirbazıdır: Başlangıç → Kaynakları okuma → Kataloğu hazırlama → Fotoğraflar. Önce kaynakları okuma/önizleme ve görünür kaynak/kayıt konumlarını kontrol et. Ayrı onay kutuları veya eski snapshot/SQL sekmeleri ekleme. Kataloğa yazmadan önce kullanılacak veritabanını açıkça belirt. Headless testi gerçek grafik oturumu doğrulaması sayma.
 
 Veriyi korumak için `docker compose stop` kullan; `docker compose down -v` çalıştırma. Kayıt silme özelliği ekleme.
 
 ## Veri değişmezleri
+
+- Kullanıcının onayladığı ek kaynak: Fandom MediaWiki API, yalnız 2010–2014. `docs/FANDOM.md` ve `FandomClient.Sources` kapsamını izle. `catalog import --yes`/2010–2027 Kurulum INSERT-only; mevcut kayıtları/kimlikleri/tarihleri güncelleme. Yeni şema ekleme. Silver eski seriler için uyumluluk grubudur, SQL'de mevcut `Silver Series` değerini kullan. 2015–2027 Fandom zenginleştirmesi henüz uygulanmaz.
 
 - Sabit kaynak commit'i: `3528f69990f948099944a7bccf1050f7afce99fc`; 2015–2027, 39 dosya, 8587 satır (5544 Mainline, 1717 Premium, 1326 Silver). 2027 kısmi. Yeni kaynak veya commit'e kendiliğinden geçme.
 - `variant_id` bağımsız kalıcı Guid; SKU tekil değil. Eşleme anahtarı `(source_repository, source_path, source_id)`; `source_commit` anahtara dahil değil. Upsert mevcut Guid'yi korur.

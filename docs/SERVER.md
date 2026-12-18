@@ -94,3 +94,6 @@ Test scripti yalnız ayrı `hotmigrator_test` veritabanına yazar. CLI komut/kon
 Masaüstü kullanıcıları `python3 scripts/run-local.py` kullanmaya devam eder. Sunucuda gerçek GUI kontrolü yapılamadıysa bunu raporla; CLI'nin grafiksiz Linux container'ında doğrulanması masaüstü GUI testi olarak sunulmaz.
 
 Veritabanını veri kaybetmeden durdurmak için `docker compose stop` kullan. `docker compose down -v` çalıştırma. Ana HotCollect reposuna bağlantı/yazma ve fotoğraf indirme/gösterim bu kapsamda yoktur.
+# 2010–2027 tam katalog akışı
+
+Mevcut sunucu kurulumu tamamlandıktan sonra yeni CLI imajıyla `python3 scripts/run-cli.py --docker --all-years inspect` tüm kaynakları SQL'e yazmadan doğrular. `python3 scripts/run-cli.py --docker --all-years import --yes` yalnız eksik kayıtları ekler; mevcut satırları/kimlikleri güncellemez. Fotoğraflar için Node.js 24/npm ve CDN kurulumu ayrıca gerekir; host üzerinde tüm hazırlık için `python3 scripts/setup-catalog.py` kullanılabilir. Kaynak ve taşıma ayrıntıları [FANDOM.md](FANDOM.md) içindedir.

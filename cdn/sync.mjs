@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import sharp from 'sharp'
+import {allowedImageUrl,normalizeImage} from './image-codec.mjs'
 import {root} from './storage.mjs'
 import {worker} from './worker.mjs'
 const job=worker(root)
@@ -17,13 +17,13 @@ fs.mkdirSync(root+'/public',{recursive:true})
 process.chdir(root)
 const db=new DatabaseSync('photos.sqlite')
 db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS photos(url TEXT PRIMARY KEY,path TEXT,error TEXT); CREATE TABLE IF NOT EXISTS links(variant_id TEXT,position INTEGER,url TEXT,PRIMARY KEY(variant_id,position));')
-const rows=execFileSync('docker',['exec','hotmigrator-db-1','psql','-XAt','-U','hotmigrator','-c',"select variant_id,i,u from catalog_variants,jsonb_array_elements_text(catalog->'images') with ordinality as t(u,i) order by variant_id,i"],{encoding:'utf8',maxBuffer:32e6}).trim().split(/\r?\n/)
+const rows=execFileSync('docker',['exec','hotmigrator-db-1','psql','-XAt','-U','hotmigrator','-c',"select variant_id,i,u from catalog_variants,jsonb_array_elements_text(catalog->'images') with ordinality as t(u,i) order by variant_id,i"],{encoding:'utf8',maxBuffer:32e6}).trim().split(/\r?\n/).filter(Boolean)
 const add=db.prepare('insert or ignore into photos(url) values(?)')
 const link=db.prepare('insert into links values(?,?,?)')
 db.exec('BEGIN IMMEDIATE; DELETE FROM links')
 for(const row of rows){
  const [id,i,u]=row.split('|')
- if(!/^https:\/\/findmyhw\.com\/media\/images\/[\w-]+\/[\w-]+\.webp$/.test(u)) throw Error('Unexpected URL')
+ if(!allowedImageUrl(u)) throw Error('Unexpected URL')
  add.run(u); link.run(id,+i,u)
 }
 db.exec('COMMIT')
@@ -51,7 +51,7 @@ while(next<all.length && !fatal && !job.paused()){
    await r.body?.cancel()
    throw Error('STOP '+r.status+' '+r.headers.get('retry-after'))
   }
-  if(r.status!==200 || r.headers.get('content-type')!=='image/webp') {
+  if(r.status!==200) {
    await r.body?.cancel()
    throw Error('HTTP '+r.status)
   }
@@ -62,8 +62,7 @@ while(next<all.length && !fatal && !job.paused()){
    parts.push(chunk)
   }
   b=Buffer.concat(parts)
-  if(b.toString('ascii',8,12)!=='WEBP'||b.readUInt32LE(4)+8!==size) throw Error('invalid')
-  await sharp(b,{limitInputPixels:24000000,failOn:'warning'}).stats()
+  b=await normalizeImage(b,r.headers.get('content-type'))
  }catch(e){
   update.run(null,e.message,url); report()
   if(e.message.startsWith('STOP')||++failures>=5) throw e

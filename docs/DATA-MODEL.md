@@ -1,5 +1,7 @@
 # Tam kaynak modeli ve onaylanan kullanım
 
+Bu alan envanteri mevcut diecastDb modelidir. Fandom 2010–2014 kayıtları aynı katalog alanlarına çevrilir; bulunmayan alanlar JSON null, fotoğraflar boş dizi olabilir. Şema değişmez. Fandom kaynak satırı, revizyonu ve varyant ayrıntıları mevcut `source_tracking.file_metadata` içinde korunur; [FANDOM.md](FANDOM.md) içindeki kapsam/kimlik kuralları uygulanır.
+
 K: Kataloğa al; T: Sadece kaynak takibinde tut; İ: İlk sürüme alma.
 Alan numaraları görüşmedeki numaralarla aynıdır. Kullanıcı diğer alan önerilerini ve #26 fotoğraf URL'lerini onayladı. Ertelenen alanlar burada belgelenmiştir; katalog projeksiyonuna aktarılmaz.
 
