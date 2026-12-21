@@ -5,6 +5,9 @@ import {createHash} from 'node:crypto'
 import {allowedImageUrl,normalizeImage} from './image-codec.mjs'
 import {root} from './storage.mjs'
 import {worker} from './worker.mjs'
+import {fileURLToPath} from 'node:url'
+const catalogRoot=fileURLToPath(new URL('../',import.meta.url))
+const catalogDatabase=process.env.HOTMIGRATOR_CATALOG_DATABASE||'hotmigrator'
 const job=worker(root)
 try {
   job.finish(await run())
@@ -17,7 +20,7 @@ fs.mkdirSync(root+'/public',{recursive:true})
 process.chdir(root)
 const db=new DatabaseSync('photos.sqlite')
 db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS photos(url TEXT PRIMARY KEY,path TEXT,error TEXT); CREATE TABLE IF NOT EXISTS links(variant_id TEXT,position INTEGER,url TEXT,PRIMARY KEY(variant_id,position));')
-const rows=execFileSync('docker',['exec','hotmigrator-db-1','psql','-XAt','-U','hotmigrator','-c',"select variant_id,i,u from catalog_variants,jsonb_array_elements_text(catalog->'images') with ordinality as t(u,i) order by variant_id,i"],{encoding:'utf8',maxBuffer:32e6}).trim().split(/\r?\n/).filter(Boolean)
+const rows=execFileSync('docker',['compose','--project-directory',catalogRoot,'-f',catalogRoot+'compose.yaml','exec','-T','db','psql','-XAt','-U','hotmigrator','-d',catalogDatabase,'-c',"select variant_id,i,u from public.catalog_variants,jsonb_array_elements_text(CASE WHEN jsonb_typeof(catalog->'images')='array' THEN catalog->'images' ELSE '[]'::jsonb END) with ordinality as t(u,i) order by variant_id,i"],{encoding:'utf8',maxBuffer:32e6}).trim().split(/\r?\n/).filter(Boolean)
 const add=db.prepare('insert or ignore into photos(url) values(?)')
 const link=db.prepare('insert into links values(?,?,?)')
 db.exec('BEGIN IMMEDIATE; DELETE FROM links')

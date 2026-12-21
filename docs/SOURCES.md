@@ -1,10 +1,14 @@
+> **21 Aralık 2026:** Aktif sihirbaz kaynağı yalnız diecastDb’dir; varsayılan 1968–2027, manifestte mevcut kategori/yıllardır. Tam kapsam 93 dosya / 17.940 kayıttır. Aşağıdaki 39 dosyalık tablo eski dar okuyucunun kapsamıdır. Yeni akış ve Fandom arşivi için [DIECAST-MIGRATION.md](DIECAST-MIGRATION.md).
+
 # Sabit veri kaynakları
 
 2010–2014 için kullanıcı onaylı ek kaynak **Hot Wheels Wiki / Fandom MediaWiki API**'dir. Mainline, Premium ve Silver uyumluluk grubunun açık seri listesi, revizyon takibi, kapsam sınırları ve fotoğraf kuralları [FANDOM.md](FANDOM.md) içindedir. Aşağıdaki sabit diecastDb kaynağı 2015–2027 için aynen korunur; Fandom bu yılları güncellemez.
 
 Kaynak: [danyjoy/diecastDb](https://github.com/danyjoy/diecastDb), Find My Hot Wheels kaynaklı gayriresmî statik JSON. Canlı API değildir.
 Commit: `3528f69990f948099944a7bccf1050f7afce99fc`.
-[Dizin](https://raw.githubusercontent.com/danyjoy/diecastDb/3528f69990f948099944a7bccf1050f7afce99fc/data/index.json). 2015–2027 dahil; 2027 kısmi.
+[Dizin](https://raw.githubusercontent.com/danyjoy/diecastDb/3528f69990f948099944a7bccf1050f7afce99fc/data/index.json). **Bu entegrasyonun seçtiği aralık 2015–2027’dir; kaynak reponun tüm kapsamı değildir.** 2027 kısmi.
+
+Kaynağın aynı sabit commit’teki manifesti Mainline için **1968–2027**, Premium için **2012–2027**, Silver Series için **2009 ve 2012–2027** yıllarını listeler. Manifestte yıl bulunması o yılın eksiksiz olduğu anlamına gelmez. `Catalog.cs` içindeki `Enumerable.Range(2015, 13)` filtresi eski diecastDb yıllarını dışarıda bırakır; dolayısıyla 2010–2014’ün bu kaynakta olmadığı iddiası doğru değildir. Bu bilgi 18 Aralık 2026’da hem sabit manifest hem güncel main manifestiyle yeniden doğrulandı. Eski yılları diecastDb’den kullanmaya geçmeden önce Fandom kayıtlarıyla varyant düzeyinde karşılaştırma ve mevcut kalıcı ID’leri koruyan mükerrerlik denetimi gerekir; bu belge düzeltmesi katalog/import/fotoğraf akışını değiştirmez.
 39 dosya, 8.587 kaynak satırı: Mainline 5.544, Premium 1.717, Silver 1.326. Benzersiz model sayısı değildir.
 
 | Yıl | Mainline | Premium | Silver |

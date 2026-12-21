@@ -9,6 +9,8 @@ public sealed class FullCatalogPanel : Grid
 {
  static readonly IBrush Ink=Brush.Parse("#172C48"),Muted=Brush.Parse("#63758B"),Blue=Brush.Parse("#245EDB"),Line=Brush.Parse("#DFE6EF");
  readonly CatalogSetupService service;
+ readonly ComboBox yearRange=new(){ItemsSource=new[]{"Tüm kaynak · 1968–2027","2010–2027"},SelectedIndex=0,HorizontalAlignment=HorizontalAlignment.Stretch};
+ readonly TextBlock yearBadge=Text("1968 — 2027",15,Blue);
  readonly string[] names=["Başlangıç","Kaynakları okuma","Kataloğu hazırlama","Fotoğraflar"];
  readonly StackPanel steps=new(){Spacing=8};
  readonly StackPanel page=new(){Spacing=18};
@@ -29,7 +31,7 @@ public sealed class FullCatalogPanel : Grid
   status.MaxLines=3;status.TextTrimming=TextTrimming.CharacterEllipsis;
   var header=new Grid{ColumnDefinitions=new("*,Auto"),Margin=new Thickness(0,0,0,26)};
   header.Children.Add(new StackPanel{Spacing=3,Children={Text("HOTMIGRATOR",23,Ink),Text("Katalog ve fotoğraf kurulumu",14,Muted)}});
-  var badge=new Border{Background=Brush.Parse("#E4ECFD"),CornerRadius=new CornerRadius(10),Padding=new Thickness(14,9),VerticalAlignment=VerticalAlignment.Center,Child=Text("2010 — 2027",15,Blue)};
+  var badge=new Border{Background=Brush.Parse("#E4ECFD"),CornerRadius=new CornerRadius(10),Padding=new Thickness(14,9),VerticalAlignment=VerticalAlignment.Center,Child=yearBadge};
   Grid.SetColumn(badge,1);header.Children.Add(badge);Children.Add(header);
 
   var middle=new Grid{ColumnDefinitions=new("190,*,286"),ColumnSpacing=20};Grid.SetRow(middle,1);Children.Add(middle);
@@ -38,9 +40,9 @@ public sealed class FullCatalogPanel : Grid
   Grid.SetColumn(sheet,1);middle.Children.Add(sheet);
   var info=new StackPanel{Spacing=14,Children={
    Text("BU KURULUM",12,Muted),Text("Veriler nereden geliyor?",18,Ink),
-   Source("2010–2014","Hot Wheels Wiki · Fandom","hotwheels.fandom.com"),
-   Source("2015–2027","diecastDb · GitHub","github.com/danyjoy/diecastDb"),
-   Text("FOTOĞRAF KAYNAKLARI",11,Muted),Text("Find My Hot Wheels\nfindmyhw.com\n\nFandom görsel arşivi\nstatic.wikia.nocookie.net",13,Ink),
+   Source("1968–2027 · kaynakta bulunan yıllar","diecastDb · GitHub","github.com/danyjoy/diecastDb"),
+   Text("Mainline: 1968–2027\nPremium: 2012–2027\nSilver: 2009, 2012–2027",13,Ink),
+   Text("FOTOĞRAF KAYNAKLARI",11,Muted),Text("diecastDb kayıtlarındaki fotoğraf adresleri\nfindmyhw.com\n\nSağlam yerel dosyalar yeniden indirilmez.",13,Ink),
    new Border{Height=1,Background=Line,Margin=new Thickness(0,2)},
    Text("FOTOĞRAFLARIN KAYDEDİLDİĞİ YER",11,Muted),folder,
    Text("KATALOG HEDEFİ",11,Muted),connection,
@@ -53,6 +55,7 @@ public sealed class FullCatalogPanel : Grid
   footer.Children.Add(new StackPanel{VerticalAlignment=VerticalAlignment.Center,Spacing=5,Children={stepLabel,status,activity}});
   foreach(var (button,col) in new[]{(cancel,1),(back,2),(primary,3)}){Grid.SetColumn(button,col);footer.Children.Add(button);}
   Grid.SetRow(footer,2);Children.Add(footer);
+  yearRange.SelectionChanged+=(_,_)=>{service.FirstYear=yearRange.SelectedIndex==1?2010:1968;yearBadge.Text=service.YearRange;};
   back.Click+=(_,_)=>{step=0;Render();};cancel.Click+=(_,_)=>operation?.Cancel();
   primary.Click+=async(_,_)=>await Advance();
   AttachedToVisualTree+=async(_,_)=>{if(!inspected){inspected=true;await Inspect();}};
@@ -77,9 +80,9 @@ public sealed class FullCatalogPanel : Grid
   }
   page.Children.Clear();stepLabel.Text=$"ADIM {step+1} / 4";
   if(step==0)StartPage();
-  if(step==1){page.Children.Add(Text("Kaynaklar okunuyor",29,Ink));page.Children.Add(Text("2010–2027 kataloğu hazırlanıyor. Bu adımda veritabanına yazılmaz.",16));page.Children.Add(Note("Mainline · Premium · Silver\n\nÖnce Fandom ve diecastDb verileri doğrulanır. Sonraki adımda bulunan kayıtları ve kayıt konumlarını görebilirsiniz."));}
+  if(step==1){page.Children.Add(Text("Kaynaklar okunuyor",29,Ink));page.Children.Add(Text(service.YearRange+" diecastDb kataloğu hazırlanıyor. Bu adımda veritabanına yazılmaz.",16));page.Children.Add(Note("Mainline · Premium · Silver\n\nYalnız sabit diecastDb dosyaları doğrulanır. Eski Fandom kayıtları aynı kodlu farklı varyantlar korunarak karşılaştırılır. Sonraki adımda bulunan kayıtları ve kayıt konumlarını görebilirsiniz."));}
   if(step==2)ReviewPage();
-  if(step==3){page.Children.Add(photos);}
+  if(step==3){if(service.Result is not null)page.Children.Add(Note(service.ResultDescription));page.Children.Add(photos);}
   Buttons();
  }
  void StartPage()
@@ -89,19 +92,21 @@ public sealed class FullCatalogPanel : Grid
   page.Children.Add(Text("Verileri ve fotoğrafları dört adımda hazırlayın. Nerede kaldığınızı soldan takip edebilirsiniz.",16));
   if(existing){page.Children.Add(Note($"Bu bilgisayarda {environment!.CatalogCount:N0} katalog kaydı var."+(environment.Photos is {} p?$"\n{p.Ready:N0} / {p.Total:N0} fotoğraf hazır.":"")));
    var monitor=Action("Fotoğraf durumunu görüntüle");monitor.Click+=(_,_)=>{step=3;status.Text="Fotoğrafların güncel durumu gösteriliyor.";Render();};page.Children.Add(monitor);}
+  page.Children.Add(Text("Çekilecek yıl aralığı",14,Ink));page.Children.Add(yearRange);
   page.Children.Add(Text("Nasıl ilerleyeceğiz?",18,Ink));
-  page.Children.Add(Text("1. Bu bilgisayarı ve kayıt konumlarını kontrol et.\n2. Veri kaynaklarını oku.\n3. Eksik kayıtları yerel kataloğa ekle.\n4. Fotoğrafları indir ve HotCollect'e hazırla.",15,Ink));
-  page.Children.Add(Note("Mevcut kayıtlar ve kalıcı kimlikler korunur. Sağlam fotoğraflar tekrar indirilmez."));
+  page.Children.Add(Text("1. Bu bilgisayarı ve kayıt konumlarını kontrol et.\n2. diecastDb verilerini oku ve mevcut katalogla karşılaştır.\n3. Yedekle; güvenli eşleşmeleri birleştir ve eksikleri ekle.\n4. Fotoğrafları indir ve HotCollect'e hazırla.",15,Ink));
+  page.Children.Add(Note("Eşleşen kayıtların kalıcı kimlikleri korunur. Eski Fandom kayıtları değişmeden önce veritabanı ve fotoğraf yedeği alınır. Kullanıcı verisine bağlı kayıtlar silinmez."));
   page.Children.Add(new Expander{Header="Mevcut koleksiyonumu taşıyorum",Content=Text("Mevcut HotCollect koleksiyonunuzu aynı kimliklerle kullanmak için önce tam veritabanı yedeğini geri yükleyin. Sıfırdan kurulum yeni yerel kimlikler oluşturur.",13)});
   if(environment?.Problems.Count>0)page.Children.Add(Note(string.Join("\n\n",environment.Problems)));
  }
  void ReviewPage()
  {
   page.Children.Add(Text(catalogSaved?"Katalog hazır":"Bulunan verileri kontrol edin",29,Ink));
-  page.Children.Add(Text(catalogSaved?$"{added:N0} yeni kayıt eklendi. Mevcut kayıtlar korundu.":$"2010–2027 için {rows.Count:N0} kayıt bulundu. Henüz veritabanına yazılmadı.",16));
+  page.Children.Add(Text(catalogSaved?service.Result is null?$"{added:N0} yeni kayıt eklendi. Mevcut kayıtlar korundu.":service.ResultDescription:$"{service.YearRange} için {rows.Count:N0} diecastDb kaydı bulundu. Henüz veritabanına yazılmadı.",16));
   foreach(var group in rows.GroupBy(r=>r.Raw["segment"]?.GetValue<string>()).OrderBy(g=>g.Key))page.Children.Add(Text($"{group.Key}     {group.Count():N0} kayıt",17,Ink));
+  page.Children.Add(Note(service.PlanDescription));
   page.Children.Add(Note("Veriler sağdaki katalog hedefine kaydedilir. Fotoğraflar belirtilen klasöre indirilir; aynı anda en fazla 20 fotoğraf işlenir."));
-  page.Children.Add(Text("2027 kısmi. Silver eski özel seriler için uyumluluk grubudur; özgün seri adları saklanır. Kaynakta bulunmayan alanlar boş kalır.",12));
+  page.Children.Add(Text("2027 kısmi. Her kategori yalnız kaynakta bulunan yılları içerir; eksik yıllar uydurulmaz. Kaynakta bulunmayan alanlar boş kalır.",12));
   var query=new TextBox{PlaceholderText="Model veya ürün kodu ara"};var list=new ListBox{Height=140};var detail=new TextBox{IsReadOnly=true,AcceptsReturn=true,Height=130,TextWrapping=TextWrapping.Wrap};
   List<SourceRecord> visible=[];
   void Filter(){detail.Text="";var q=query.Text??"";visible=rows.Where(r=>(r.Title+" "+r.Raw["sku"]+" "+r.Raw["release_year"]).Contains(q,StringComparison.OrdinalIgnoreCase)).Take(100).ToList();list.ItemsSource=visible.Select(r=>$"{r.Raw["release_year"]} · {r.Raw["sku"]} · {r.Title}").ToList();}
@@ -121,7 +126,7 @@ public sealed class FullCatalogPanel : Grid
   if(step==0&&(environment==null||environment.Problems.Count>0)){await Inspect();return;}
   if(step<2)await Run(async ct=>{step=1;catalogSaved=false;Render();status.Text="Veriler okunuyor…";rows=await service.LoadAsync(new Progress<string>(s=>{if(step==1&&operation!=null)status.Text=s;}),ct);step=2;status.Text="Önizleme hazır. Kayıt hedeflerini kontrol edip devam edin.";});
   else await Run(async ct=>{
-   if(!catalogSaved){status.Text="Eksik kayıtlar kataloğa ekleniyor…";added=await service.SaveAsync(rows,ct);catalogSaved=true;if(environment!=null)environment=environment with{CatalogCount=environment.CatalogCount+added};}
+   if(!catalogSaved){status.Text="Yedek alınıyor; diecastDb kataloğu kimlikler korunarak birleştiriliyor…";added=await service.SaveAsync(rows,ct);catalogSaved=true;if(environment!=null)environment=environment with{CatalogCount=environment.CatalogCount+added-(service.Result?.Archived??0)};}
    Render();status.Text="Fotoğraf indirme hazırlanıyor…";await service.PreparePhotosAsync(new Progress<string>(s=>{if(step==2&&operation!=null)status.Text=s;}),ct);
    step=3;status.Text="İndirme durumunu buradan takip edebilirsiniz.";
   });

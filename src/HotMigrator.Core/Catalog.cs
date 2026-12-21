@@ -33,6 +33,33 @@ public sealed class SnapshotClient(HttpClient http) {
    if (result.Count(r => r.Path.EndsWith($"/{category}.json")) != expected) throw new InvalidDataException("Kategori toplamı uyuşmuyor.");
   return result;
  }
+ public async Task<List<SourceRecord>> LoadRangeAsync(int firstYear=1968,int lastYear=2027,IProgress<string>? progress=null,CancellationToken ct=default,string? cache=null) {
+  if(firstYear<1968||lastYear>2027||firstYear>lastYear)throw new ArgumentOutOfRangeException(nameof(firstYear));
+  cache??=Path.Combine(Directory.Exists(Path.Combine(CatalogWorkspace.Root,"cdn"))?Path.Combine(CatalogWorkspace.Root,".diecast-cache"):Path.Combine(Path.GetTempPath(),"hotmigrator-diecast-cache"),Commit);
+  using var digestStream=typeof(SnapshotClient).Assembly.GetManifestResourceStream("HotMigrator.diecast-checksums.json")!;
+  var digests=(await JsonSerializer.DeserializeAsync<Dictionary<string,string>>(digestStream,cancellationToken:ct))!;
+  bool Digest(string path,string text)=>digests.TryGetValue(path,out var expected)&&Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)))==expected;
+  async Task<string> Read(string path,Func<string,bool> valid){
+   var file=Path.Combine(cache,path.Replace('/',Path.DirectorySeparatorChar));
+   if(File.Exists(file)){var cached=await File.ReadAllTextAsync(file,ct);try{if(Digest(path,cached)&&valid(cached))return cached;}catch(Exception ex)when(ex is JsonException or InvalidDataException or InvalidOperationException){} }
+   var text=await http.GetStringAsync(BaseUrl+path,ct);if(!Digest(path,text)||!valid(text))throw new InvalidDataException("diecastDb dosyası doğrulanamadı: "+path);
+   Directory.CreateDirectory(Path.GetDirectoryName(file)!);var temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
+   try{await File.WriteAllTextAsync(temp,text,ct);File.Move(temp,file,true);}finally{if(File.Exists(temp))File.Delete(temp);}return text;
+  }
+  bool Manifest(string text){using var j=JsonDocument.Parse(text);return j.RootElement.TryGetProperty("assortments",out var a)&&a.GetArrayLength()==3;}
+  using var manifest=JsonDocument.Parse(await Read("index.json",Manifest));var paths=new List<string>();
+  foreach(var assortment in manifest.RootElement.GetProperty("assortments").EnumerateArray()){
+   var category=assortment.GetProperty("key").GetString();if(category is not ("mainline" or "premium" or "silver-series"))throw new InvalidDataException("Bilinmeyen diecastDb kategorisi.");
+   foreach(var value in assortment.GetProperty("years").EnumerateArray()){if(!int.TryParse(value.GetString(),out var year))throw new InvalidDataException("Geçersiz kaynak yılı.");if(year>=firstYear&&year<=lastYear)paths.Add($"{year}/{category}.json");}
+  }
+  var result=new List<SourceRecord>();foreach(var path in paths.Distinct().OrderBy(p=>p,StringComparer.Ordinal)){
+   progress?.Report("diecastDb okunuyor: "+path);
+   var text=await Read(path,json=>{var records=Parse(path,json);var year=int.Parse(path.Split('/')[0],System.Globalization.CultureInfo.InvariantCulture);return records.All(r=>r.Raw["release_year"]?.GetValue<int>()==year);});
+   result.AddRange(Parse(path,text));
+  }
+  if(result.Count==0)throw new InvalidDataException("Seçilen yıllarda diecastDb kaydı bulunamadı.");
+  return result;
+ }
  public static List<SourceRecord> Parse(string path, string json) {
   var root = JsonNode.Parse(json)!.AsObject();
   var cars = root["cars"]!.AsArray();

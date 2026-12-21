@@ -10,6 +10,12 @@ public sealed record SetupEnvironment(string Database,long CatalogCount,string? 
 
 public class CatalogSetupService
 {
+ public int FirstYear {get;set;}=1968;
+ public string YearRange=>$"{FirstYear}–2027";
+ public CatalogReconciliationPlan? Plan {get;private set;}
+ public CatalogReconciliationResult? Result {get;private set;}
+ public string PlanDescription=>Plan is null?"Yalnız diecastDb verileri ve fotoğrafları hazırlanır.":$"{Plan.Insertions.Count:N0} yeni kayıt · {Plan.Promotions.Count:N0} kimliği korunarak birleştirme · {Plan.Retirements.Count:N0} eski Fandom kaydı yedek arşive · {Plan.Protected.Count:N0} ilişkili kayıt korunacak.";
+ public string ResultDescription=>Result is null?"Katalog hazır.":$"{Result.Added:N0} yeni kayıt eklendi; {Result.Enriched:N0} kayıt aynı kimlikle tamamlandı; {Result.Archived:N0} eski Fandom kaydı yedek arşive taşındı. {Result.Protected:N0} ilişkili kayıt korundu.";
  public virtual async Task<SetupEnvironment> InspectAsync(CancellationToken ct)
  {
   var problems=new List<string>();long count=0;var target="localhost:54329 / hotmigrator";PhotoDownloadStatus? photos=null;
@@ -31,21 +37,26 @@ public class CatalogSetupService
  }
  public virtual async Task<List<SourceRecord>> LoadAsync(IProgress<string> progress,CancellationToken ct) {
   using var http=new HttpClient{Timeout=TimeSpan.FromSeconds(60)};
-  return await CatalogWorkspace.LoadAllAsync(http,progress,ct);
- }
- public virtual Task<int> SaveAsync(List<SourceRecord> rows,CancellationToken ct) {
+  var rows=await new SnapshotClient(http).LoadRangeAsync(FirstYear,2027,progress,ct);
+  progress.Report("Mevcut Fandom kayıtları ve kalıcı kimlikler karşılaştırılıyor…");
   var cs=Environment.GetEnvironmentVariable("HOTMIGRATOR_DB")??throw new InvalidOperationException("Yerel veritabanı bağlantısı eksik.");
-  return new CatalogStore(cs).SaveAsync(rows,ct,insertOnly:true);
+  Plan=await CatalogReconciliation.Preview(cs,rows,ct);return rows;
+ }
+ public virtual async Task<int> SaveAsync(List<SourceRecord> rows,CancellationToken ct) {
+  var cs=Environment.GetEnvironmentVariable("HOTMIGRATOR_DB")??throw new InvalidOperationException("Yerel veritabanı bağlantısı eksik.");
+  var plan=Plan??await CatalogReconciliation.Preview(cs,rows,ct);
+  Result=await CatalogReconciliation.Apply(cs,plan,token=>CatalogBackup.Create(cs,token),ct);return Result.Added;
  }
  public virtual async Task PreparePhotosAsync(IProgress<string> progress,CancellationToken ct) {
   progress.Report("Fotoğraf bileşenleri ve yerel servis hazırlanıyor…");
   await CaptureAsync(OperatingSystem.IsWindows()?"python":"python3",
-   ["scripts/setup-catalog.py","--photos-only","--background-download"],ct);
+   ["scripts/setup-catalog.py","--photos-only","--background-download"],ct,environment:new Dictionary<string,string>{{"HOTMIGRATOR_CATALOG_DATABASE",new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("HOTMIGRATOR_DB")!).Database!}});
   progress.Report("Fotoğraf indirmesi başlatıldı.");
  }
- static async Task<string> CaptureAsync(string executable,string[] args,CancellationToken ct,string? cwd=null,IProgress<string>? progress=null) {
+ static async Task<string> CaptureAsync(string executable,string[] args,CancellationToken ct,string? cwd=null,IProgress<string>? progress=null,IReadOnlyDictionary<string,string>? environment=null) {
   var info=new ProcessStartInfo(executable){WorkingDirectory=cwd??CatalogWorkspace.Root,UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};
   if(executable.StartsWith("python",StringComparison.OrdinalIgnoreCase))info.Environment["PYTHONUTF8"]="1";
+  if(environment is not null)foreach(var (key,value) in environment)info.Environment[key]=value;
   foreach(var arg in args)info.ArgumentList.Add(arg);
   using var process=Process.Start(info)??throw new InvalidOperationException("İşlem başlatılamadı.");
   using var registration=ct.Register(()=>{try{if(!process.HasExited)process.Kill(entireProcessTree:true);}catch(InvalidOperationException){}});

@@ -12,3 +12,8 @@ backups/
 *.dump
 *.backup
 .fandom-cache/
+
+work/
+.price-pilot/
+
+.diecast-cache/

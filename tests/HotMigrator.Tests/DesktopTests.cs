@@ -15,7 +15,7 @@ public static class TestApp {
  public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions{UseHeadlessDrawing=false});
 }
 public class DesktopTests {
- static Button Button(Window window,string label)=>window.GetVisualDescendants().OfType<Button>().Single(b=>(string?)b.Content==label);
+ static Button Button(Window window,string label)=>window.GetVisualDescendants().OfType<Button>().Single(b=>b.Content as string==label);
  static void Click(Window window,string label){Button(window,label).RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));Dispatcher.UIThread.RunJobs();}
  static void Capture(Window window,string name){
   if(Environment.GetEnvironmentVariable("HOTMIGRATOR_UI_PREVIEW") is not {Length:>0} dir)return;
@@ -27,7 +27,7 @@ public class DesktopTests {
   Assert.Empty(window.GetVisualDescendants().OfType<CheckBox>());
   Assert.True(Button(window,"Başla · kaynakları oku").IsEnabled);
   var text=string.Join("\n",window.GetVisualDescendants().OfType<TextBlock>().Select(t=>t.Text));
-  Assert.Contains("Yeni bilgisayarda buradan başlayın",text);Assert.Contains("hotwheels.fandom.com",text);Assert.Contains("findmyhw.com",text);Assert.Contains("github.com/danyjoy/diecastDb",text);
+  Assert.Contains("Yeni bilgisayarda buradan başlayın",text);Assert.DoesNotContain("hotwheels.fandom.com",text);Assert.Contains("1968–2027",text);Assert.Contains("findmyhw.com",text);Assert.Contains("github.com/danyjoy/diecastDb",text);
   Assert.Contains(window.GetVisualDescendants().OfType<SelectableTextBlock>(),t=>t.Text==service.Folder);
   Assert.Equal(0,service.Loads);Assert.Equal(0,service.Saves);Assert.Equal(0,service.Downloads);
   Capture(window,"wizard-start");window.Width=960;window.Height=700;Capture(window,"wizard-start-small");window.Close();
@@ -51,7 +51,7 @@ public class DesktopTests {
  [AvaloniaFact] public void SourceFailureKeepsWritesDisabledAndOffersRetry() {
   var service=new FakeSetup{FailLoad=true};var window=new MainWindow(service);window.Show();Dispatcher.UIThread.RunJobs();Click(window,"Başla · kaynakları oku");
   Assert.Equal(0,service.Saves);Assert.Equal(0,service.Downloads);Assert.True(Button(window,"Yeniden dene").IsEnabled);
-  Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(),b=>(string?)b.Content=="Veri ve fotoğrafları hazırla");window.Close();
+  Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(),b=>b.Content as string=="Veri ve fotoğrafları hazırla");window.Close();
  }
  sealed class FakeSetup:CatalogSetupService {
   public int Loads,Saves,Downloads;public long Existing;public bool FailPhotos,FailLoad;

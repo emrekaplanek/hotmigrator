@@ -8,4 +8,5 @@
     <PackageReference Include="AngleSharp" Version="1.11.1" />
     <PackageReference Include="Npgsql" Version="10.0.0" />
   </ItemGroup>
-</Project>
+  <ItemGroup><EmbeddedResource Include="Prices/schema.sql" LogicalName="HotMigrator.Prices.schema.sql" /></ItemGroup>
+<ItemGroup><EmbeddedResource Include="diecast-checksums.json" LogicalName="HotMigrator.diecast-checksums.json" /></ItemGroup></Project>

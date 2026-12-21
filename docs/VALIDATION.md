@@ -108,3 +108,69 @@ Temiz klasörde npm ci, Sharp yükleme, Node sözdizimi ve Compose yapılandırm
 .NET 10.0.405 ile masaüstü ve CLI derlendi. Eski Debug penceresinin dosya kilidi giderildikten sonra scripts/test-postgres.py ile ayrı hotmigrator_test üzerinde 19 test geçti, atlanan yok. Node 24 ile cdn içinde node --test worker.test.mjs çalıştırıldı. Dört test geçti. Kilit, kesinti, duraklatma, eski durum, HTTP 403, seçici tekrar, devam ve içerik tekilleştirme geçici dizinlerde sınandı.
 
 Gerçek Avalonia penceresinde Fotoğraf indirme sekmesi açıldı. Yerel sayaçlar, HTTP 403 ve onay öncesi pasif kontroller doğrulandı. Gerçek sağlayıcıya indirme başlatılmadı.
+
+
+## 18 Aralık 2026 — bağımsız Fiyat Takibi pilotu / yerel macOS
+
+Kullanıcının açık isteğiyle yalnız HotMigrator’da 2026 katalog çıkış yılı kapsamlı ayrı ekran eklendi. Ayrıntılı kaynak araştırması, kullanım, sınırlar ve 17 gerçek varyant tablosu: [PRICE-TRACKING.md](PRICE-TRACKING.md).
+
+- Yerel .NET SDK 10.0.405 x64; masaüstü build: 0 hata, 0 uyarı. Test projesi mevcut grafik bağımsız CLI’yi de derledi.
+- `scripts/price-pilot.py test`: **9 geçti, 0 başarısız, 0 atlandı**. Ayrı `hotmigrator_prices_test` veritabanında her DB/UI testi benzersiz test şemasını kullanır; gerçek araştırma şemasındaki fiyat onaylarına karışmaz. Test kataloğu yalnız gerçek 2026 kayıtlarıdır.
+- Var olan `HotMigrator.Tests.DesktopTests`: **4 geçti, 0 başarısız, 0 atlandı**. Yeni fiyat ekranının UI testleri ayrıca katalog Load/Save/PreparePhotos çağrı sayılarının sıfır kaldığını doğrular.
+- Gerçek Avalonia kontrol akışında elle URL/alan girişi, USD kaydı ve ayrı onay, TL fiyatının boş kalması, onaylı yenilemede 403 ile eski tutarın korunması test edildi. İkinci akış aynı kodlu farklı araçların/set ve kartonetsiz adayların onaylanamadığını ve red işlemini doğruladı.
+- Kalıcı kimlikler korunarak 17 kayıt ayrı DB’ye kopyalandı (6 Mainline, 6 Silver, 5 Premium). Hazırlık öncesi/sonrası kaynak katalog parmak izi eşit. Son salt okunur kontrolde canlı katalog **11.979 kayıt**, canlı DB’de `price_tracking` şeması **yok**; pilotta **17 adet 2026 kayıt**, gerçek araştırma gözlem sayısı **0**.
+- Gerçek sınırlı araştırmada 19 aday bağlantısı (18 rehber, 1 DiecastTakip) bulundu. Doğrulanmış güncel TL **0**, USD **0**, ikisi **0**. Kamuya açık bazı rehber tutarları okunabildi ancak SKU/jant/ambalaj gibi zorunlu kanıtlar tamamlanamadı. DiecastTakip geçerli fiyat/stok eşleşmesi ve Akakçe otomatik okuma doğrulanamadı. Manuel giriş desteği sunuldu; testte simüle edilmiş teyitler araştırma sonucu sayılmadı.
+- Yerel macOS grafik oturumunda ayrı pilot penceresi açıldı; 17 kayıt, TL/USD seçimi, gerçek USD adayı, Onay bekliyor durumu ve eksik ürün kodu uyarısı gözlendi. Windows/Linux grafik oturumu bu çalışmada denenmedi.
+- HotCollect’e, kaynak katalog şemasına, katalog aktarım servisine ve fotoğraf indirme uygulamasına dokunulmadı. Zamanlayıcı/toplu katalog taraması/canlı fiyat şeması yok. HTTP engelleri aşılmadı.
+
+
+### Fiyat Takibi görsel uyumu — yerel macOS
+
+Kullanıcının isteğiyle Fiyat Takibi, katalog/fotoğraf ekranının renk ve kart düzenine uyarlandı: HOTMIGRATOR başlığı, 2026 rozeti, beyaz yuvarlatılmış kartlar, lacivert etkin menü ve mavi ana eylemler. Dört özet kartı, araç seçimi/araştırma kartı, ayrı kaynak inceleme ve kaynak bilgisi kartları eklendi. Tablo başlıkları/hücreleri hizalandı; uzun metinlerde tam içerik ipucu, fiyat durumlarına renk ve seçili araç sayısı eklendi. Manuel alanlar ve geçmiş görünümü sadeleştirildi; seçili araç bilgileri okunabilir başlık/alt bilgi olarak ayrıldı.
+
+Yalnız masaüstü sunumu ve ortak menü görünümü değişti; fiyat kaynakları, eşleşme kuralları, veritabanı ve katalog/fotoğraf servisleri değiştirilmedi. Masaüstü build 0 hata/0 uyarı; son fiyat testleri **9/9**, mevcut sihirbaz testleri **4/4** geçti. Gerçek macOS penceresi son derlemeyle yeniden açıldı ve yeni kart/tablo düzeni ekran görüntüsünden kontrol edildi. Uygulama Fiyat Takibi ekranında açık bırakıldı.
+
+
+### Fiyat kaynağı onayında görünür sonuç / yerel macOS
+
+Kullanıcının “onay veriyorum, hiçbir şey olmuyor” bildirimi canlı masaüstü durumundan incelendi: seçili JKF36 Skyline adayı ürün kodu eksikliği nedeniyle doğru biçimde reddedilmiş, fakat açıklama yalnız pencerenin altındaki küçük durum satırında kalmıştı. Kaynak kartında kaydırmadan bağımsız, belirgin hata/başarı alanı eklendi. Onaylanamama nedeni ve sonraki adım burada açıklanır. Geçerli onay fiyatın tablo ve geçmişe yazıldığını bildirir. Kaynak bilgilerini tamamla düğmesi yalnız adayın mevcut kaynak kanıtını forma taşır; katalogdan SKU/jant/ambalaj tahmin etmez. Elle kayıt sonrası aday seçili kalır ve ayrıca onaylanabilir.
+
+Yeni Avalonia regresyonu, gerçek 2026 Civic açık HTML örneğiyle eksik ürün kodu nedeniyle onaylanamama/boş geçmiş, görünür uyarı, forma doğru kaynak aktarımı ve eksik alanların boş kalması, test kullanıcı teyitleriyle manuel tamamlama, yeniden onayda tek fiyat kaydı ve Onaylı durumu akışını doğruladı. Ayrı fiyat veritabanında **10 test geçti, 0 başarısız, 0 atlandı**. Test kullanıcı teyitleri gerçek araştırma onaylarına dahil edilmedi; kaynak eşleşme kuralları ve katalog şeması değişmedi.
+
+
+### TL kaynak keşfi ve fiyat okuyucu düzeltmesi / yerel macOS
+
+DiecastTakip HTML arama sorgusunun sunucu tarafında uygulanmadığı ve asıl ürünlerde AggregateOffer.lowPrice kullanıldığı gerçek kamuya açık sayfalardan doğrulandı. Seçili SKU’lar için kaynak sitemap’inden ürün URL’si bulma ve ana ürünün açık fiyat kartı/AggregateOffer tutarını okuma eklendi. Stok, SKU ve kaynak fiyat tarihi yalnız açık alanlardan okunur; katalog çıkış yılı tahmin edilmez. Yanlış fiyat/benzer ürün/grafik geçmişi karışmasını ve fiyat çelişkisini engelleyen kontroller vardır. `/api/` çağrılmadı; 2026 pilotundaki 17 seçili kayıt için yalnız 6 eşleşen ürün sayfası okundu, kaynak katalog ürünleri topluca taranmadı.
+
+Gerçek TL kontrolü: **4 araçta 6 tutarlı fiyat adayı**, onaylı fiyat sayıları **TL 0 / USD 0 / ikisi 0**. Civic JJK87 337,50 TL, Skyline JJK35 827,10 TL ve Fiesta JKX58 275 TL kaynakta okundu. Pontiac JKY10 için üç aday seri/başlık ayrımı nedeniyle ayrı tutuldu. UI özetleri aday bulunan araç sayısını da gösterir. Test fixture’ı gerçek 18 Aralık 2026 Civic HTML kesitidir; yıl/ambalaj kanıtı uydurulmadı. Fiyat testleri **12 geçti, 0 başarısız, 0 atlandı**. Canlı katalog ve şema değiştirilmedi; gözlemler onay verilmeden geçmişe yazılmadı. Akakçe doğrudan otomatik okuması doğrulanamadığı için manuel kaldı. Ayrıntılar PRICE-TRACKING.md içindedir.
+
+
+### Elle kayıt/onay döngüsünü bitirme / yerel macOS
+
+Canlı pencerede kullanıcının elle kaydının Pending taslak olduğu, SKU/jant/nadirlik ve ambalaj teyitlerinin hâlâ boş olduğu görüldü. Tekrar ayrıca onay isteme akışı yerine ana Kaydet ve onayla eylemi ve ayrı Taslak kaydet getirildi. Form açıkken üstteki Kaynağı onayla eski aday verisini kullanmak yerine düzenlenen formu onaylar. Bütün eksik alanlar aynı anda gösterilir; geçersiz form fiyat geçmişine yazılmaz. Onay sonrası form kapanır ve tablo Onaylı olur; aynı onaylı formu tekrar gönderme mükerrer gözlem üretmez. Araç/pazar başına oturumluk taslaklar ayrıldı; USD/TL form verileri karışmaz. Bilinen HW J-Imports/HW J-Import ve Aero Styles/Aerostyles seri yazım farkları açık eşdeğerliklerle çözüldü; katalog kayıtları değişmedi.
+
+Yeni/güncellenmiş testler eksik alan listesini, seri yazım eşdeğerliğini, tek eylemde başarılı kayıt/onayı, tekrarlı gönderimde tek gözlemi ve pazar değişiminde taslakların ayrılmasını doğruluyor. Ayrı fiyat test veritabanında **14 geçti, 0 başarısız, 0 atlandı**. Kaynak doğrulama, 2026 kapsamı ve ambalaj kuralları gevşetilmedi; test simülasyonları gerçek onay sayısına eklenmedi.
+
+Ayrıca Kaynak ara işleminin önceden onaylanmış bir pazarı tekrar Pending durumuna düşürmesi engellendi. Keşif onayı korur; onaylı URL’nin güncel durumunu yalnız ilgili yenileme belirler. Ayrı DB regresyonu, manuel onay sonrası tekrar aramada Onaylı durumun ve tek fiyat gözleminin korunduğunu doğrular.
+
+
+### Zorunlu elle veri girişini kaldıran aday görünümü / yerel macOS
+
+Kullanıcı her aday için eksik kod/seri/renk/jant/ambalaj bilgilerini tek tek giremeyeceğini belirtti. Varsayılan Kaynak fiyatları · aday görünümü eklendi. Mevcut 2026 katalog bilgileri hazır gösterilir; kaynakta okunmuş tutarlar, aday sayısı/aralık, gözlem tarihi ve bağlantılar onay gerektirmeden görünür. Kaynaktaki eksikler katalogdan doğrulanmış veri gibi kopyalanmaz. Salt okunur katalog/kaynak karşılaştırması vardır. Bu görünüm onay/manuel form gerektirmez; tam doğrulanmış fiyatlar ayrı Onaylı fiyatlar görünümünde kalır. İlk/en ucuz aday seçilmez, açıkça kapsam dışı veya stokta olmayan teklif özetlenmez; eski tutarlar eski olarak işaretlenir.
+
+PriceQuote okuma modeli fiyat onayı veya geçmiş satırı oluşturmaz, mevcut kayıtları değiştirmez. 2 yeni regresyon testinde gerçek kaynak tutarı/aralık gösterimi, dışlama, varsayılan UI, manuel kontrollerin gizlenmesi, kaynak/katalog karşılaştırması, onaylı sütunun boş kalması ve katalog/fotoğraf servisi çağrılarının sıfır olması doğrulandı. Fiyat testleri **16 geçti, 0 başarısız, 0 atlandı**. Önceki 14 onay/yenileme testi de aynı çalıştırmada geçti.
+
+Eski manuel taslaklardaki işaretlenmemiş kutular “uygun değil/stok yok” kanıtı olarak yorumlanmaz; bu tutarlar açıkça Elle girilen aday olarak görünür ve onaylı teklif sayılmaz. Yeni form kayıtlarında teyit edilmemiş kutular null saklanır. Otomatik kaynaktaki açık stok/ambalaj olumsuzluğu ve kapsam dışı ürünler özetten dışlanır. Bu ayrım da regresyon testinde doğrulandı.
+
+
+### 21 Aralık 2026 · diecastDb 1968–2027 geçişinin tamamlanması / yerel macOS
+
+Katalog/fotoğraf sihirbazı yalnız sabit diecastDb manifestini okur. 93 dosya: Mainline 14.538, Premium 1.991, Silver 1.411; toplam 17.940 kayıt. 2027 kısmi; olmayan yıllar ve alanlar uydurulmaz. Manifest ve kaynak dosyaları SHA-256 ile doğrulanır. Yeni kurulumda Fandom isteği yoktur. Katalog şemasına veya HotCollect koduna alan eklenmedi.
+
+Canlı geçiş 20 Aralık’ta tamamlandı; 21 Aralık’ta tekrar doğrulandı: 1.193 Fandom kaydı aynı variant_id/imported_at ile birleştirildi, 10.034 boş alan dolduruldu; 8.160 yeni kaynak kaydı eklendi, hiçbir FK referansı olmayan 2.199 eski kayıt tam yedek arşive alındı. Son katalog 17.940 ayrı kimlik, sıfır aktif Fandom satırı. Önceki 8.587 diecastDb satırının tüm satır parmak izi değişmedi. `production-validation.json` ve yeniden çalıştırmada sıfır değişiklik üreten `final-plan.log`, Git dışındaki work/catalog-reconcile altında. Aynı tam yedekten deneme/baseline karşılaştırmasında şema ve 22 HotCollect tablosu değişmedi. Canlı sistemde başka HotCollect çalışmaları devam ettiği için bu deneme sonucunu sonradan oluşan tüm tabloların genel karşılaştırması olarak sunmuyoruz.
+
+Canlı öncesi tam yedek: `/Users/takimbase/Projects/hotmigrator/backups/before-diecast-20261220T124940690865Z`. Manifest complete=true, dump SHA-256 ve fotoğraf arşivi bu oturumda tekrar doğrulandı. Önizlemeden sonra kullanıcı bağlantısı eklenmesini arşiv öncesinde tekrar kontrol eden satır kilidi eklendi; ON DELETE CASCADE dahil kullanıcı referansı varsa işlem yazmadan reddedilir. Referanslı belirsiz kayıt korunur. İptal sonrası rollback, yedek hatası ve değişmiş önizleme de test edilir.
+
+Son tam regresyon: **55 geçti, 0 başarısız, 0 atlandı**; katalog SQL ve fiyat testleri ayrı yerel veritabanlarında. CDN: **9 geçti, 0 başarısız**. Python sözdizimi ve git diff --check temiz. Gerçek macOS penceresi son derlemeyle açıldı: 1968–2027, 17.940 önizleme, sıfır yeni/birleşen/arşivlenecek kayıt, diecastDb/FindMyHW kaynak bilgileri ve gerçek indirme yolu görüldü. Uygulama fotoğraf ilerleme ekranında açık.
+
+Fotoğraf indirmesi **arka planda sürüyor**, tamamlandı sayılmadı. Son gözlem `2026-12-21T04:48:33.646Z`: **44,876 / 53,368 hazır**, 0 hatalı, 20 paralel işçi. 42.242 hazır fiziksel dosyanın SHA-256’sı ve 5 yerel CDN HTTP yanıtı ayrıca doğrulandı; bu sayı tüm indirme bitmiş gibi sunulmaz. Canlı durum uygulamadan ve `node cdn/control.mjs` ile izlenir. Aktif katalogda 53.368 bağlantı var (53.366 kaynak + 2 korunmuş eski fotoğraf). 1.315 araçta kaynak fotoğrafı yok; bunlar indirme hatası değildir. Erişim kısıtı aşılmaz. Yeni makinede aynı kalıcı kimlikler gerekiyorsa Git koduyla birlikte DB/fotoğraf yedeği ayrıca taşınmalıdır. GitHub’a push yapılmadı.

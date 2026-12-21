@@ -1,0 +1,25 @@
+{
+  "catalog": "Read-only snapshot of public.catalog_variants, release_year=2026; permanent variant IDs preserved. 17 records.",
+  "guide": {
+    "url": "https://hwpriceguide.com/item/2026-mainlines-2018-honda-civic-type-r-metalflake-dark-green/",
+    "captured_at": "2026-12-18",
+    "amount": 3,
+    "currency": "USD",
+    "scope": "Public guide amount only; carded/unopened/SKU/wheels NOT independently established."
+  },
+  "turkey_historical_test_only": {
+    "url": "https://www.akakce.com/oyuncak-araba/en-ucuz-hot-wheels-nightspeed-2018-honda-civic-type-r-jjk87-fiyati%2C1439216553.html",
+    "indexed_observation_date": "2026-09-10",
+    "amount": 296.01,
+    "currency": "TRY",
+    "scope": "Search-index historical quote, NOT current verified stock/price. Used only as a known factual amount in isolated manual-confirmation workflow tests. Direct automated access failed."
+  },
+  "manual_test_attestations": "Packaging, variant and stock checkbox confirmations in tests are simulated USER decisions, never claimed as real website verification. Test observations use separate random test schemas and do not count toward the real pilot report.",
+  "turkey_public_candidate": {
+    "url": "https://diecasttakip.com/urun/hot-wheels-2018-honda-civic-type-r-yesil-1-64-jjk87-da23f9/",
+    "captured_at": "2026-12-18",
+    "amount": 337.5,
+    "currency": "TRY",
+    "scope": "Public primary-product AggregateOffer and price-card quote; SKU and explicit store stock read. Release year, wheels, rarity and unopened carded single packaging NOT established; not an approved pilot observation."
+  }
+}

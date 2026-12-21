@@ -1,0 +1,383 @@
+{
+  "Existing": [
+    {
+      "Id": "3e9fa98d-2fec-4f41-8c19-835121e5c151",
+      "Repository": "hotwheels.fandom.com",
+      "Path": "List_of_2013_Hot_Wheels",
+      "SourceId": "fandom-d6f8fc29bc224d1d75912d43e127ecc07f93182947c0b0d2e981374db6606bc0",
+      "Commit": "790643",
+      "Url": "https://hotwheels.fandom.com/wiki/List_of_2013_Hot_Wheels?oldid=790643",
+      "Catalog": {
+        "oem": null,
+        "sku": "X1730",
+        "scale": null,
+        "title": "Da'Kar",
+        "images": [
+          "https://static.wikia.nocookie.net/hotwheels/images/2/2c/2013_Da%27Kar.jpg/revision/latest"
+        ],
+        "rarity": null,
+        "segment": "Mainline",
+        "assortment": "Mainline",
+        "base_color": null,
+        "body_color": null,
+        "series_name": "Desert Force",
+        "wheel_types": null,
+        "release_year": 2013,
+        "series_index": null,
+        "base_material": null,
+        "casting_number": null,
+        "mainline_index": "089",
+        "interior_colors": null,
+        "country_of_origin": null
+      },
+      "Tracking": {
+        "id": "fandom-d6f8fc29bc224d1d75912d43e127ecc07f93182947c0b0d2e981374db6606bc0",
+        "file_metadata": {
+          "section": "HW Stunt / Desert Force",
+          "revision": 790643,
+          "license_url": "https://www.fandom.com/licensing",
+          "source_page": "List of 2013 Hot Wheels",
+          "classification": "HotMigrator compatibility group; original series retained",
+          "source_columns": {
+            "col#": "089",
+            "toy#": "X1730",
+            "photo": "",
+            "series": "Desert Force",
+            "modelname": "Da'Kar"
+          },
+          "photo_rights_verified": false
+        }
+      },
+      "ImportedAt": "2026-12-18T09:28:40.135776+00:00"
+    },
+    {
+      "Id": "2dd6ae40-7f43-485d-84cc-8dcd6b5aa6ca",
+      "Repository": "hotwheels.fandom.com",
+      "Path": "List_of_2013_Hot_Wheels",
+      "SourceId": "fandom-6e0a9400b7e1b5a27045594cc2ec33ac6999dc5f1f8216b5a4f769c39869c6f4",
+      "Commit": "790643",
+      "Url": "https://hotwheels.fandom.com/wiki/List_of_2013_Hot_Wheels?oldid=790643",
+      "Catalog": {
+        "oem": null,
+        "sku": "X1734",
+        "scale": null,
+        "title": "Snow Ride",
+        "images": [
+          "https://static.wikia.nocookie.net/hotwheels/images/c/cf/Snow_Ride-2013_096_HW_Moto.jpg/revision/latest"
+        ],
+        "rarity": null,
+        "segment": "Mainline",
+        "assortment": "Mainline",
+        "base_color": null,
+        "body_color": null,
+        "series_name": "HW Moto",
+        "wheel_types": null,
+        "release_year": 2013,
+        "series_index": null,
+        "base_material": null,
+        "casting_number": null,
+        "mainline_index": "096",
+        "interior_colors": null,
+        "country_of_origin": null
+      },
+      "Tracking": {
+        "id": "fandom-6e0a9400b7e1b5a27045594cc2ec33ac6999dc5f1f8216b5a4f769c39869c6f4",
+        "file_metadata": {
+          "section": "HW Stunt / HW Moto",
+          "revision": 790643,
+          "license_url": "https://www.fandom.com/licensing",
+          "source_page": "List of 2013 Hot Wheels",
+          "classification": "HotMigrator compatibility group; original series retained",
+          "source_columns": {
+            "col#": "096",
+            "toy#": "X1734",
+            "photo": "",
+            "series": "HW Moto",
+            "modelname": "Snow Ride"
+          },
+          "photo_rights_verified": false
+        }
+      },
+      "ImportedAt": "2026-12-18T09:28:40.135776+00:00"
+    },
+    {
+      "Id": "f7bf7d91-c28e-4c75-806c-c54359b011de",
+      "Repository": "hotwheels.fandom.com",
+      "Path": "List_of_2010_Hot_Wheels",
+      "SourceId": "fandom-5630bed47b4f13c144690b04da5dcf5c33d9163542c90e9fec99725e1b0eb1db",
+      "Commit": "815649",
+      "Url": "https://hotwheels.fandom.com/wiki/List_of_2010_Hot_Wheels?oldid=815649",
+      "Catalog": {
+        "oem": null,
+        "sku": "R0926",
+        "scale": null,
+        "title": "Snow Ride",
+        "images": [
+          "https://static.wikia.nocookie.net/hotwheels/images/6/68/Snow_Ride_-_10NM.jpg/revision/latest"
+        ],
+        "rarity": null,
+        "segment": "Mainline",
+        "assortment": "Mainline",
+        "base_color": null,
+        "body_color": null,
+        "series_name": "2010 New Models",
+        "wheel_types": null,
+        "release_year": 2010,
+        "series_index": "11/44",
+        "base_material": null,
+        "casting_number": null,
+        "mainline_index": "011",
+        "interior_colors": null,
+        "country_of_origin": null
+      },
+      "Tracking": {
+        "id": "fandom-5630bed47b4f13c144690b04da5dcf5c33d9163542c90e9fec99725e1b0eb1db",
+        "file_metadata": {
+          "section": "2010 New Models",
+          "revision": 815649,
+          "license_url": "https://www.fandom.com/licensing",
+          "source_page": "List of 2010 Hot Wheels",
+          "classification": "HotMigrator compatibility group; original series retained",
+          "source_columns": {
+            "col#": "011",
+            "toy#": "R0926",
+            "photo": "",
+            "series": "2010 New Models",
+            "series#": "11/44",
+            "modelname": "Snow Ride"
+          },
+          "photo_rights_verified": false
+        }
+      },
+      "ImportedAt": "2026-12-18T09:28:40.135776+00:00"
+    },
+    {
+      "Id": "96141d24-3cec-43f3-abb0-cea8d417af58",
+      "Repository": "hotwheels.fandom.com",
+      "Path": "List_of_2010_Hot_Wheels",
+      "SourceId": "fandom-6da3bba24753fc63e5be013f3971b54c7507412663e194a121c4f57894555088",
+      "Commit": "815649",
+      "Url": "https://hotwheels.fandom.com/wiki/List_of_2010_Hot_Wheels?oldid=815649",
+      "Catalog": {
+        "oem": null,
+        "sku": "R7472",
+        "scale": null,
+        "title": "'70 Dodge Hemi Challenger",
+        "images": [
+          "https://static.wikia.nocookie.net/hotwheels/images/5/51/P1070071b_1000.jpg/revision/latest"
+        ],
+        "rarity": null,
+        "segment": "Mainline",
+        "assortment": "Mainline",
+        "base_color": null,
+        "body_color": null,
+        "series_name": "Mystery Car",
+        "wheel_types": null,
+        "release_year": 2010,
+        "series_index": "3/24",
+        "base_material": null,
+        "casting_number": null,
+        "mainline_index": "219",
+        "interior_colors": null,
+        "country_of_origin": null
+      },
+      "Tracking": {
+        "id": "fandom-6da3bba24753fc63e5be013f3971b54c7507412663e194a121c4f57894555088",
+        "file_metadata": {
+          "section": "Mystery Car",
+          "revision": 815649,
+          "license_url": "https://www.fandom.com/licensing",
+          "source_page": "List of 2010 Hot Wheels",
+          "classification": "HotMigrator compatibility group; original series retained",
+          "source_columns": {
+            "col#": "219",
+            "toy#": "R7472",
+            "photo": "",
+            "series": "Mystery Car",
+            "series#": "3/24",
+            "modelname": "'70 Dodge Hemi Challenger"
+          },
+          "photo_rights_verified": false
+        }
+      },
+      "ImportedAt": "2026-12-18T09:28:40.135776+00:00"
+    }
+  ],
+  "Sources": [
+    {
+      "Path": "2013/mainline.json",
+      "Raw": {
+        "id": "X1730_1",
+        "title": "Da'Kar",
+        "sku": "X1730",
+        "sku_variation": "1",
+        "release_year": 2013,
+        "series_name": "Desert Force",
+        "assortment": "Mainline",
+        "segment": "Mainline",
+        "rarity": null,
+        "mainline_index": "89",
+        "series_index": null,
+        "scale": "1/64",
+        "casting_designer": "Mark Jones",
+        "art_director": "Jeremy Cox",
+        "country_of_origin": "Malaysia",
+        "body_color": "Dark Green Satin",
+        "base_material": "Plastic",
+        "base_color": "Gray",
+        "wheel_types": "OR5SP Off-Road 5-Spoke",
+        "oem": "",
+        "interior_colors": "Black",
+        "window_colors": null,
+        "casting_number": "56388",
+        "created_at": "2026-10-13 23:43:25",
+        "updated_at": null,
+        "images": [
+          "https://findmyhw.com/media/images/X1730_1/X1730_1_1.webp"
+        ]
+      },
+      "FileMetadata": {
+        "source": "findmyhw.com",
+        "segment": "Mainline",
+        "collection": "mainline",
+        "release_year": 2013,
+        "scraped_at": "2026-10-26T08:11:17.706Z",
+        "count": 466
+      },
+      "Repository": "danyjoy/diecastDb",
+      "Revision": "3528f69990f948099944a7bccf1050f7afce99fc"
+    },
+    {
+      "Path": "2013/mainline.json",
+      "Raw": {
+        "id": "X1734_1",
+        "title": "Snow Ride",
+        "sku": "X1734",
+        "sku_variation": "1",
+        "release_year": 2013,
+        "series_name": "HW Moto",
+        "assortment": "Mainline",
+        "segment": "Mainline",
+        "rarity": null,
+        "mainline_index": "96",
+        "series_index": null,
+        "scale": "1/64",
+        "casting_designer": "Abe Lugo",
+        "art_director": "Jeremy Cox",
+        "country_of_origin": "Malaysia",
+        "body_color": "Metalflake Dark Orange",
+        "base_material": "Plastic",
+        "base_color": "",
+        "wheel_types": "MC1 Micro Caster 1",
+        "oem": "",
+        "interior_colors": null,
+        "window_colors": null,
+        "casting_number": "R0926",
+        "created_at": "2026-10-13 14:29:21",
+        "updated_at": null,
+        "images": [
+          "https://findmyhw.com/media/images/X1734_1/X1734_1_1.webp",
+          "https://findmyhw.com/media/images/X1734_1/X1734_1_2.webp"
+        ]
+      },
+      "FileMetadata": {
+        "source": "findmyhw.com",
+        "segment": "Mainline",
+        "collection": "mainline",
+        "release_year": 2013,
+        "scraped_at": "2026-10-26T08:11:17.706Z",
+        "count": 466
+      },
+      "Repository": "danyjoy/diecastDb",
+      "Revision": "3528f69990f948099944a7bccf1050f7afce99fc"
+    },
+    {
+      "Path": "2010/mainline.json",
+      "Raw": {
+        "id": "R0926_1",
+        "title": "Snow Ride",
+        "sku": "R0926",
+        "sku_variation": "1",
+        "release_year": 2010,
+        "series_name": "New Models",
+        "assortment": "Mainline",
+        "segment": "Mainline",
+        "rarity": null,
+        "mainline_index": "11",
+        "series_index": "11/44",
+        "scale": "1/64",
+        "casting_designer": "Abe Lugo",
+        "art_director": null,
+        "country_of_origin": "Malaysia",
+        "body_color": "Metalflake Dark Orange",
+        "base_material": "Plastic",
+        "base_color": "",
+        "wheel_types": "MC1 Micro Caster 1",
+        "oem": "",
+        "interior_colors": null,
+        "window_colors": null,
+        "casting_number": "R0926",
+        "created_at": "2026-10-13 22:19:25",
+        "updated_at": null,
+        "images": [
+          "https://findmyhw.com/media/images/R0926_1/R0926_1_1.webp",
+          "https://findmyhw.com/media/images/R0926_1/R0926_1_2.webp"
+        ]
+      },
+      "FileMetadata": {
+        "source": "findmyhw.com",
+        "segment": "Mainline",
+        "collection": "mainline",
+        "release_year": 2010,
+        "scraped_at": "2026-10-26T08:11:17.701Z",
+        "count": 480
+      },
+      "Repository": "danyjoy/diecastDb",
+      "Revision": "3528f69990f948099944a7bccf1050f7afce99fc"
+    },
+    {
+      "Path": "2010/mainline.json",
+      "Raw": {
+        "id": "R0926_2",
+        "title": "Snow Ride",
+        "sku": "R0926",
+        "sku_variation": "2",
+        "release_year": 2010,
+        "series_name": "New Models",
+        "assortment": "Mainline",
+        "segment": "Mainline",
+        "rarity": null,
+        "mainline_index": "11",
+        "series_index": "11/44",
+        "scale": "1/64",
+        "casting_designer": "Abe Lugo",
+        "art_director": null,
+        "country_of_origin": "Malaysia",
+        "body_color": "Metalflake Dark Purple",
+        "base_material": "Plastic",
+        "base_color": "",
+        "wheel_types": "MC1 Micro Caster 1",
+        "oem": "",
+        "interior_colors": null,
+        "window_colors": null,
+        "casting_number": "R0926",
+        "created_at": "2026-10-13 21:08:24",
+        "updated_at": null,
+        "images": [
+          "https://findmyhw.com/media/images/R0926_2/R0926_2_1.webp",
+          "https://findmyhw.com/media/images/R0926_2/R0926_2_2.webp"
+        ]
+      },
+      "FileMetadata": {
+        "source": "findmyhw.com",
+        "segment": "Mainline",
+        "collection": "mainline",
+        "release_year": 2010,
+        "scraped_at": "2026-10-26T08:11:17.701Z",
+        "count": 480
+      },
+      "Repository": "danyjoy/diecastDb",
+      "Revision": "3528f69990f948099944a7bccf1050f7afce99fc"
+    }
+  ]
+}

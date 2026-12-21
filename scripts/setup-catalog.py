@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare the portable 2010–2027 catalog and its existing HotCollect-compatible CDN."""
+"""Prepare the portable 1968–2027 catalog and its existing HotCollect-compatible CDN."""
 import argparse
 import os
 from pathlib import Path
@@ -27,7 +27,7 @@ try:
         print('Mevcut parola ve veriler korunarak PostgreSQL hazırlanıyor…', flush=True)
         run([sys.executable, 'scripts/init-local.py'])
         run(['docker', 'compose', 'up', '-d', '--wait', 'db'])
-        print('2010–2027 kataloğu: yalnız eksik kayıtlar ekleniyor…', flush=True)
+        print('1968–2027 kataloğu: diecastDb; yedekli birleştirme ve eksik kayıtları ekleme…', flush=True)
         run([sys.executable, 'scripts/run-cli.py', '--all-years', 'import', '--yes'])
     cdn = root / 'cdn'
     def photo_runtime_ready():

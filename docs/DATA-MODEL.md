@@ -1,3 +1,5 @@
+> **Güncel akış:** Sihirbaz diecastDb 1968–2027 kapsamını kullanır. Eski Fandom kayıtları ayrı şema oluşturmadan, yedekli ve kimliği koruyan geçişle işlenir; bkz. [DIECAST-MIGRATION.md](DIECAST-MIGRATION.md). Aşağıdaki alan tipleri/projeksiyon değişmez.
+
 # Tam kaynak modeli ve onaylanan kullanım
 
 Bu alan envanteri mevcut diecastDb modelidir. Fandom 2010–2014 kayıtları aynı katalog alanlarına çevrilir; bulunmayan alanlar JSON null, fotoğraflar boş dizi olabilir. Şema değişmez. Fandom kaynak satırı, revizyonu ve varyant ayrıntıları mevcut `source_tracking.file_metadata` içinde korunur; [FANDOM.md](FANDOM.md) içindeki kapsam/kimlik kuralları uygulanır.
@@ -68,7 +70,7 @@ Alan numaraları görüşmedeki numaralarla aynıdır. Kullanıcı diğer alan �
 |45|assortments[].soft_chase|T|
 |46|assortments[].years|T|
 
-Dizin daha eski yılları da içerir; uygulama yalnız 2015–2027 aralığını kullanır. Dosya metadatası SQL source_tracking.file_metadata içinde korunur; dizin metadatası bu belgede izlenir. `soft_chase` tekil kayda nadirlik atamak için kullanılmaz.
+Dizin daha eski yılları da içerir; dar uyumluluk okuyucusu 2015–2027, yeni sihirbaz manifestteki tüm 1968–2027 kapsamını kullanır. Dosya metadatası SQL source_tracking.file_metadata içinde korunur; dizin metadatası bu belgede izlenir. `soft_chase` tekil kayda nadirlik atamak için kullanılmaz.
 
 ## SQL modeli ve değişmezler
 

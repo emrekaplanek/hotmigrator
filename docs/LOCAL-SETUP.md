@@ -1,3 +1,5 @@
+> **21 Aralık 2026 güncellemesi:** Normal kurulum artık yalnız diecastDb, varsayılan 1968–2027 kapsamındadır. Fandom’a yeni veri isteği yapılmaz. Önce [güncel kaynak/geçiş rehberini](DIECAST-MIGRATION.md) okuyun; aşağıdaki eski Fandom/2010–2027 açıklamaları tarihsel kurulum davranışını anlatır.
+
 # Yeni bilgisayarda kurulum ve Codex ile devam etme
 
 **2010–2027 yeni kurulum akışı:** [Fandom ve taşınabilir kurulum](FANDOM.md) rehberini izleyin. Gereksinimler kurulu ve Docker çalışırken `python3 scripts/setup-catalog.py` katalog + CDN + fotoğraf akışını yürütür. Masaüstü için `python3 scripts/run-local.py` ve dört adımlı kurulum sihirbazı kullanılabilir. Aşağıdaki sabit 2015–2027 snapshot komutları önceki akışla uyumluluk için korunmuştur. Mevcut HotCollect verisini taşırken tam yedeği ilk importtan önce geri yükleme zorunluluğu değişmez.

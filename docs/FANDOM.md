@@ -1,3 +1,5 @@
+> Tarihsel belge: 20–21 Aralık 2026 itibarıyla yeni sihirbaz Fandom okumaz. Güncel 1968–2027 diecastDb kurulumu ve eski kayıtların güvenli geçişi için [DIECAST-MIGRATION.md](DIECAST-MIGRATION.md) okuyun. Aşağıdaki eski kaynak kapsamını yeni kurulum talimatı olarak kullanmayın.
+
 # Fandom 2010–2014 ve taşınabilir 2010–2027 kurulum
 
 ## Kaynak ve erişim

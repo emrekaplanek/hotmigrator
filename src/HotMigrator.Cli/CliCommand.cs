@@ -8,8 +8,9 @@ public static class CliCommand
         HotMigrator CLI — grafik oturumu gerektirmez.
         inspect       Sabit snapshot'ı doğrula; SQL'e yazma.
         import --yes  Snapshot'ı doğrula ve HOTMIGRATOR_DB hedefine kaydet.
-        catalog inspect      2010–2027 tüm kaynakları doğrula; SQL'e yazma.
-        catalog import --yes 2010–2027 kataloğuna yalnız eksik kayıtları ekle.
+        catalog inspect      1968–2027 diecastDb dosyalarını doğrula; SQL'e yazma.
+        catalog plan         Mevcut Fandom kayıtlarıyla karşılaştır; SQL'e yazma.
+        catalog import --yes Yedekle; diecastDb ile birleştir ve eksikleri ekle.
         fandom inspect       Fandom 2010–2014 Mainline/Premium/Silver önizlemesi.
         --help        Yardımı göster.
         Bağlantıyı ortam değişkeninde verin; parola argümanı desteklenmez.
